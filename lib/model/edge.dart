@@ -9,10 +9,10 @@ const String labelPrefix = 'x';
 
 class EdgeExtra {
 
-  bool? isActive;
+  //bool? isActive;
   String? label;
   EdgeExtra({bool? isActiveParam, String? labelParam}){
-    isActive = isActiveParam;
+    // isActive = isActiveParam;
     if (labelParam == null){
       label = labelPrefix + labelMaster.toString();
       labelMaster++;
@@ -23,15 +23,15 @@ class EdgeExtra {
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> m = {
-      'isActive': isActive,
+      // 'isActive': isActive,
       'label': label,
     };
-    print('(FF900)${this.isActive}////${m}');
+    //print('(FF900)${this.isActive}////${m}');
     return m;
   }
 
   EdgeExtra.fromJson(Map<String, dynamic> json)
-      : isActive = (json['isActive'] as bool),
+      : /*isActive = (json['isActive'] as bool),*/
        label = (json['label'] as String);
 }
 
@@ -96,7 +96,7 @@ class Edge {
 }
 
 Edge cloneEdge(Edge e){
-  EdgeExtra eex = EdgeExtra(isActiveParam: e.edgeExtra.isActive, labelParam: e.edgeExtra.label);
+  EdgeExtra eex = EdgeExtra(/*isActiveParam: e.edgeExtra.isActive,*/ labelParam: e.edgeExtra.label);
   Node a = cloneNode(e.a);
   Node b = cloneNode(e.b);
   Edge ee = Edge(a, b, eex);

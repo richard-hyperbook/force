@@ -59,7 +59,7 @@ class ForceDirectedGraph {
     NodeDataDeserializer? deserializeData1,
   ) {
     NodeContents nc = deserializeData1!(nd);
-    print('(FF1010)${nc}');
+    //print('(FF1010)${nc}');
     return nc;
   }
 
@@ -69,9 +69,9 @@ class ForceDirectedGraph {
   ) {
     final nd = nodeComplete['data'];
     final pd = nodeComplete['position'];
-    print(
-      '(FF1002)${nd}....${nodeComplete}>>>>${deserializeData2.runtimeType}',
-    );
+    // print(
+    //   '(FF1002)${nd}....${nodeComplete}>>>>${deserializeData2.runtimeType}',
+    // );
     Node node = Node(
       nodeDataFromMap(nd, deserializeData2),
       Vector2(pd['x'], pd['y']),
@@ -80,9 +80,9 @@ class ForceDirectedGraph {
   }
 
   Node? getNodeFromUidLocal(int? uid) {
-    print('(FF4020)${uid}....${nodes.length}');
+    //print('(FF4020)${uid}....${nodes.length}');
     for (int i = 0; i < nodes.length; i++) {
-      print('(FF4021)${uid}....${nodes[i].data.uid},,,,${nodes[i]}');
+      //print('(FF4021)${uid}....${nodes[i].data.uid},,,,${nodes[i]}');
       if (uid == nodes[i].data.uid) {
         return nodes[i];
       }
@@ -99,17 +99,17 @@ class ForceDirectedGraph {
     this.config = const GraphConfig(),
   }) {
     final Map<String, dynamic> decodedJson = jsonDecode(json);
-    print(
-      '(FF1001)${json}....${decodedJson}>>>>${deserializeData3.runtimeType}',
-    );
+    // print(
+    //   '(FF1001)${json}....${decodedJson}>>>>${deserializeData3.runtimeType}',
+    // );
 
     for (final nodeData in decodedJson['nodes']) {
       Node node = nodeFromMap(nodeData, deserializeData3);
       nodes.add(node);
-      // print('(FF1003A)${node}....${node.data!.uid},,,,${node.data.kind}----${node.data.doubleResult}');
-      print(
-        '(FF1003B)${nodes.length}<<<<${node}....${(node.data as NodeContents).uid},,,,${node.position}',
-      );
+      // //print('(FF1003A)${node}....${node.data!.uid},,,,${node.data.kind}----${node.data.doubleResult}');
+      // print(
+      //   '(FF1003B)${nodes.length}<<<<${node}....${(node.data as NodeContents).uid},,,,${node.position}',
+      // );
     }
     //The argument type 'NodeDataDeserializer<T>?' can't be assigned to the parameter type 'NodeDataDeserializer<Node<dynamic>>?'.
     for (final edgeData in decodedJson['edges']) {
@@ -119,12 +119,12 @@ class ForceDirectedGraph {
         isActiveParam: edgeData['edgeExtra']['isActive'],
         labelParam: edgeData['edgeExtra']['label'],
       );
-      print('(FF1004)${edgeData}>>>>${deserializeData3.runtimeType}????${ee}');
+      //print('(FF1004)${edgeData}>>>>${deserializeData3.runtimeType}????${ee}');
       Node nodeA = getNodeFromUidLocal(nodeAFromMap.data.uid)!;
       Node nodeB = getNodeFromUidLocal(nodeBFromMap.data.uid)!;
       Edge edge = Edge(nodeA, nodeB, ee);
       edges.add(edge);
-      print('(FF1005)${nodeA}....${nodeB},,,,${edge}');
+      //print('(FF1005)${nodeA}....${nodeB},,,,${edge}');
     }
     if (decodedJson.keys.contains('groups')) {
       for (final groupData in decodedJson['groups']) {
@@ -148,10 +148,10 @@ class ForceDirectedGraph {
     for (final nodeData in decodedJson['nodes']) {
       Node node = nodeFromMap(nodeData, deserializeData3);
       nodes.add(node);
-      // print('(FF1003A)${node}....${node.data!.uid},,,,${node.data.kind}----${node.data.doubleResult}');
-      print(
-        '(FS2)${nodes.length}<<<<${node}....${(node.data as NodeContents).uid},,,,${node.position}',
-      );
+      // //print('(FF1003A)${node}....${node.data!.uid},,,,${node.data.kind}----${node.data.doubleResult}');
+      // print(
+      //   '(FS2)${nodes.length}<<<<${node}....${(node.data as NodeContents).uid},,,,${node.position}',
+      // );
     }
     //The argument type 'NodeDataDeserializer<T>?' can't be assigned to the parameter type 'NodeDataDeserializer<Node<dynamic>>?'.
     for (final edgeData in decodedJson['edges']) {
@@ -347,7 +347,7 @@ class ForceDirectedGraph {
   }
 
   String toJson({NodeDataSerializer? serializeData}) {
-    print('(FF2001)${serializeData}....${nodes},,,,${edges}');
+    //print('(FF2001)${serializeData}....${nodes},,,,${edges}');
     return jsonEncode({
       'nodes': nodes
           .map(
@@ -388,7 +388,7 @@ class ForceDirectedGraph {
     NodeDataSerializer? serializeData,
     required String groupName,
   }) {
-    print('(FF2011)${serializeData}....${nodes},,,,${edges}****${groupName}');
+    //print('(FF2011)${serializeData}....${nodes},,,,${edges}****${groupName}');
     Group? group = getGroupFromGroupName(groupName);
     List<Node> nodesOfGroup = [];
     for (int i = 0; i < nodes.length; i++) {
@@ -501,8 +501,8 @@ class ForceDirectedGraph {
         isActive: edgeData['edgeExtra']['isActive'],
         label: edgeData['edgeExtra']['label'],
       );
-      // print('(FF1004A)${edgeData}>>>>${nodeAFromMap}????${ee.label}');
-      // print('(FF1004B)${nodeAFromMap.data.uid}');
+      // //print('(FF1004A)${edgeData}>>>>${nodeAFromMap}????${ee.label}');
+      // //print('(FF1004B)${nodeAFromMap.data.uid}');
       // int uidAReMapped = nodeAFromMap.data.uid!;
       // if (uidMap.keys.contains(nodeAFromMap.data.uid)){
       //   uidAReMapped = uidMap[nodeAFromMap.data.uid]!;
@@ -517,7 +517,7 @@ class ForceDirectedGraph {
       // nodeB.data.uid = uidMap[nodeB.data.uid];
       // Edge edge = Edge(nodeA, nodeB, ee);
       edges.add(edge);
-      print('(FF1005)${nodeA}....${nodeB},,,,${edge}');
+      //print('(FF1005)${nodeA}....${nodeB},,,,${edge}');
     }
     if (decodedJson.keys.contains('groups')) {
       for (final groupData in decodedJson['groups']) {

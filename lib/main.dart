@@ -14,7 +14,6 @@ import 'dart:convert';
 import 'package:function_tree/function_tree.dart';
 import 'package:expressions/expressions.dart';
 
-
 const buildNumber = 26;
 const double arrowHeight = 5;
 const double arrowWidth = 15;
@@ -212,7 +211,7 @@ class NodeContents {
       'isHighlight': isHighlight,
       'isDataEntry': isDataEntry,
     };
-    //1print('(FF750)${this.uid}....${this.kind},,,,${m}');
+    //1//print('(FF750)${this.uid}....${this.kind},,,,${m}');
     return m;
   }
 
@@ -272,15 +271,15 @@ class NodeContents {
 
 //The argument type 'NodeContents Function(Map<String, dynamic>)' can't be assigned to the parameter type 'NodeDataDeserializer<NodeContents>?'.
 NodeContents deserializeNodeContents(dynamic d) {
-  print('(FF1005A)${d.runtimeType}');
+  //print('(FF1005A)${d.runtimeType}');
   //Map<String, dynamic> nd = d['data'];
   var dd = d as Map<String, dynamic>;
   var nd = dd['data'];
-  print('(FF1005B)${d}....${dd}----${nd}----');
+  //print('(FF1005B)${d}....${dd}----${nd}----');
   if (nd == null) {
     nd = dd;
   }
-  print('(FF1005C)${nd['uid']}++++${nd['kind']}');
+  //print('(FF1005C)${nd['uid']}++++${nd['kind']}');
   return NodeContents(
     uid: nd['uid'],
     kind: getNodeKindFromString(nd['kind']) ?? kd,
@@ -426,13 +425,12 @@ int? getGroupNodeUidFromGroupName(String? groupName) {
 int? getGroupIndexFromGroupName(String? groupName) {
   if (groupName == null) return null;
   for (int i = 0; i < _controller.graph.groups.length; i++) {
-    if (_controller.graph.groups[i].name == groupName){
+    if (_controller.graph.groups[i].name == groupName) {
       return i;
     }
   }
   return null;
 }
-
 
 late final ForceDirectedGraphController _controller;
 
@@ -441,24 +439,23 @@ List<EdgeExtra> _edgeExtras = [];
 void dumpGraph() {
   print('1');
   for (var node in _controller.graph.nodes) {
-    print(
+    // print(
       //'(FFDN)--x>${node.position.x}--y>${node.position.y}>>>>${node.data.uid}<<<<${node.data.input}££££${node.data.kind};;;;${node.data.doubleResult}::::${node.data.dateTimeResult}@@@@${node.data.stringResult}}',
-      '(FFDN)${node.data.uid}<<<<${node.data.input}££££${node.data.kind};;;;${node.data.doubleResult}::::${node.data.dateTimeResult}@@@@${node.data.stringResult}}',
-    );
+      // '(FFDN)${node.data.uid}<<<<${node.data.input}££££${node.data.kind};;;;${node.data.doubleResult}::::${node.data.dateTimeResult}@@@@${node.data.stringResult}}',
+    // );
   }
   for (var edge in _controller.graph.edges) {
     // print(
     //    '(FFDE)${edge.a.data.uid}${edge.a.data.kind}....${edge.b.data.uid}${edge.b.data.kind},,,,${edge.edgeExtra.label}',
     //  );
-    print(
-      //'(FFDF)${edge.a.position}||||${edge.a.mass}....${edge.b.position}!!!!${edge.b.mass},,,,${edge.distance}????${edge.angle}',
-      '(FFDF)${edge.a.data.uid},,,,${edge.b.data.uid}----${edge.edgeExtra.label}',
-    );
+    // print(
+      // '(FFDF)${edge.a.data.uid},,,,${edge.b.data.uid}----${edge.edgeExtra.label}',
+    // );
   }
   for (int i = 0; i < _controller.graph.groups.length; i++) {
-    print(
-      '(FFDG)${_controller.graph.groups[i].name}....${_controller.graph.groups[i].nodeUids},,,,${_controller.graph.groups[i].isVisible}||||${_controller.graph.groups[i].groupNodeUid}::::${_controller.graph.groups[i].isCollapsed}}',
-    );
+    // print(
+    //   '(FFDG)${_controller.graph.groups[i].name}....${_controller.graph.groups[i].nodeUids},,,,${_controller.graph.groups[i].isVisible}||||${_controller.graph.groups[i].groupNodeUid}::::${_controller.graph.groups[i].isCollapsed}}',
+    // );
   }
 }
 
@@ -478,7 +475,6 @@ Edge? getEdgeFromNodeUids({int? uidA, int? uidB}) {
   return _controller.graph.edges[i];
 }
 
-
 EdgeExtra? getEdgeExtraFromNodeUids({int? uidA, int? uidB}) {
   int? i = getEdgeIntegerFromNodeUids(uidA: uidA, uidB: uidB);
   if (i == null) return null;
@@ -486,11 +482,11 @@ EdgeExtra? getEdgeExtraFromNodeUids({int? uidA, int? uidB}) {
 }
 
 Node? getNodeFromUid(int? uid) {
-  print('(FF3020)${uid}....${_controller.graph.nodes.length}');
+  //print('(FF3020)${uid}....${_controller.graph.nodes.length}');
   for (int i = 0; i < _controller.graph.nodes.length; i++) {
-    print(
-      '(FF3021)${uid}....${_controller.graph.nodes[i].data.uid},,,,${_controller.graph.nodes[i]}',
-    );
+    // print(
+    //   '(FF3021)${uid}....${_controller.graph.nodes[i].data.uid},,,,${_controller.graph.nodes[i]}',
+    // );
     if (uid == _controller.graph.nodes[i].data.uid) {
       return _controller.graph.nodes[i];
     }
@@ -498,19 +494,6 @@ Node? getNodeFromUid(int? uid) {
   return null;
 }
 
-bool isEdgeActive({int? uidA, int? uidB}) {
-  //1print(
-  //1 '(FF760)${uidA}....${uidB},,,,${getEdgeExtra(uidA: uidA, uidB: uidB)}',
-  //1 );
-  EdgeExtra? ee = getEdgeExtraFromNodeUids(uidA: uidA, uidB: uidB);
-  return ee!.isActive!;
-}
-
-void setEdgeExtraIsActive({int? uidA, int? uidB, bool? isActive = true}) {
-  int? i = getEdgeIntegerFromNodeUids(uidA: uidA, uidB: uidB);
-  if (i == null) return;
-  _controller.graph.edges[i].edgeExtra.isActive = isActive;
-}
 
 String? getEdgeLabel({int? uidA, int? uidB}) {
   //1print(
@@ -523,18 +506,21 @@ String? getEdgeLabel({int? uidA, int? uidB}) {
 void setEdgeLabel({int? uidA, int? uidB, String? label}) {
   int? i = getEdgeIntegerFromNodeUids(uidA: uidA, uidB: uidB);
   if (i == null) return;
-  if ((_controller.graph.edges[i].edgeExtra.label == null) || (_controller.graph.edges[i].edgeExtra.label == '')){
+  if ((_controller.graph.edges[i].edgeExtra.label == null) ||
+      (_controller.graph.edges[i].edgeExtra.label == '')) {
     _controller.graph.edges[i].edgeExtra.label = label;
   } else {
-    _controller.graph.edges[i].edgeExtra.label = (_controller.graph.edges[i].edgeExtra.label)! + kLabelSplitCharacter + (label?? '');
+    _controller.graph.edges[i].edgeExtra.label =
+        (_controller.graph.edges[i].edgeExtra.label)! +
+        kLabelSplitCharacter +
+        (label ?? '');
   }
-
 }
 
 void addEdgeByData({
   required NodeContents? nodeA,
   required NodeContents? nodeB,
-  required bool? isActive,
+ // required bool? isActive,
   String? label,
 }) {
   // String actualLabel = label?? 'x${labelMaster}';
@@ -542,12 +528,12 @@ void addEdgeByData({
   _controller.addEdgeByData(
     nodeA,
     nodeB,
-    EdgeExtra(isActiveParam: isActive, labelParam: label),
+    EdgeExtra(labelParam: label),
   );
 
-  print(
-    '(FF761)${nodeA.uid}....${nodeB.uid},,,,${isActive}++++${getEdgeExtraFromNodeUids(uidA: nodeA.uid, uidB: nodeB.uid)!.isActive})}',
-  );
+  // print(
+  //   '(FF761)${nodeA.uid}....${nodeB.uid},,,,${isActive}++++${getEdgeExtraFromNodeUids(uidA: nodeA.uid, uidB: nodeB.uid)!.isActive})}',
+  // );
   //dumpGraph();
 }
 
@@ -560,7 +546,6 @@ void deleteEdgeByData({
 
 int _uidMaster = 1;
 int labelMaster = 1;
-
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key, required this.title});
@@ -636,6 +621,7 @@ class _MyHomePageState extends State<MyHomePage> {
     super.dispose();
   }
 
+
   NodeContents? getNodeContentsFromUid(int uid) {
     for (int i = 0; i < _controller.graph.nodes.length; i++) {
       if (_controller.graph.nodes[i].data.uid == uid) {
@@ -646,7 +632,7 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   void setControllerResult({int? uid, dynamic value}) {
-    print('(FF331)${uid}....${value}<<<<${value.runtimeType}');
+    //print('(FF331)${uid}....${value}<<<<${value.runtimeType}');
     for (int i = 0; i < _controller.graph.nodes.length; i++) {
       if (_controller.graph.nodes[i].data.uid == uid) {
         if (value is double) {
@@ -671,6 +657,39 @@ class _MyHomePageState extends State<MyHomePage> {
       }
     }
   }
+
+  void popSystem() {
+    print('(UN1A)${_controller.stackIndex};;;;${_controller.graphStack.length}');
+    if ((_controller.graphStack.length < 1) || (_controller.stackIndex < 1)){
+      return;
+    }
+    String topGraphJson = _controller.graphStack[_controller.stackIndex - 1];
+    _controller.stackIndex--;
+    print('(UN1B)${_controller.stackIndex};;;;${_controller.graphStack.length}');
+    setState(() {
+      _controller.graph = ForceDirectedGraph.fromJson(
+        topGraphJson,
+        deserializeData3:
+        deserializeNodeContents, //as NodeDataDeserializer<NodeContents>,
+      );
+      int maxUid = 0;
+      for (int i = 0; i < _controller.graph.nodes.length; i++) {
+        if (_controller.graph.nodes[i].data.uid! > maxUid) {
+          maxUid = _controller.graph.nodes[i].data.uid!;
+        }
+      }
+
+      _uidMaster = maxUid + 1;
+
+      loadGroupsFromJson(topGraphJson);
+      // if (_controller.graphStack.length > 0) {
+      //   _controller.graphStack.removeLast();
+      // }
+      print('(UN2pop)${_controller.stackIndex};;;;${_controller.graphStack.length}::::${_uidMaster}....${_controller.graphStack.length}');
+    });
+
+  }
+
 
   void setControllerInput({int? uid, dynamic value}) {
     for (int i = 0; i < _controller.graph.nodes.length; i++) {
@@ -780,56 +799,55 @@ class _MyHomePageState extends State<MyHomePage> {
     String alpha = 'A';
     Map<String, num> mapOfLabels = {};
     for (var edge in _controller.graph.edges) {
-      print(
-        '(FF5)${nodeContents.uid}----${nodeContents.kind}++++${edge.a.data.uid}....${edge.a.data.kind}>>>>${edge.b.data.uid},,,,${edge.b.data.kind}',
-      );
+      // print(
+      //   '(FF5)${nodeContents.uid}----${nodeContents.kind}++++${edge.a.data.uid}....${edge.a.data.kind}>>>>${edge.b.data.uid},,,,${edge.b.data.kind}',
+      // );
       if (edge.b.data.uid == nodeContents.uid) {
-        print('(FF51A)${nodeContents.kind}');
+        //print('(FF51A)${nodeContents.kind}');
         if ((edge.edgeExtra.label ?? '') != '') {
-          print('(FF51B)');
+          //print('(FF51B)');
           if (edge.a.data.kind == kg) {
-            print('(FF51C)');
+            //print('(FF51C)');
             for (int j = 0; j < _controller.graph.edges.length; j++) {
               if (_controller.graph.edges[j].b.data.uid == edge.a.data.uid) {
                 //TODO multiple labels through group nodes
                 if (_controller.graph.edges[j].edgeExtra.label ==
                     edge.edgeExtra.label) {
-
-
                   mapOfLabels[edge.edgeExtra.label!] =
                       (_controller.graph.edges[j].a.data.doubleResult ?? 0)
                           as num;
-                  print(
-                    '(FFM1)${edge.edgeExtra.label}....${_controller.graph.edges[j].a.data.doubleResult}>>>>${mapOfLabels}',
-                  );
+                  // print(
+                  //   '(FFM1)${edge.edgeExtra.label}....${_controller.graph.edges[j].a.data.doubleResult}>>>>${mapOfLabels}',
+                  // );
                   break;
                 }
               }
             }
           } else {
-            if (edge.edgeExtra.label!.contains(kLabelSplitCharacter)){
-              List<String> labelList = edge.edgeExtra.label!.split(kLabelSplitCharacter);
-              for (String label in labelList){
-                mapOfLabels[label] =
-                (edge.a.data.doubleResult ?? 0) as num;
+            if (edge.edgeExtra.label!.contains(kLabelSplitCharacter)) {
+              List<String> labelList = edge.edgeExtra.label!.split(
+                kLabelSplitCharacter,
+              );
+              for (String label in labelList) {
+                mapOfLabels[label] = (edge.a.data.doubleResult ?? 0) as num;
               }
             } else {
               mapOfLabels[edge.edgeExtra.label!] =
-              (edge.a.data.doubleResult ?? 0) as num;
-              print('(FF51Z)${mapOfLabels}');
+                  (edge.a.data.doubleResult ?? 0) as num;
+              //print('(FF51Z)${mapOfLabels}');
             }
           }
-          print(
-            '(FFE1)${edge.edgeExtra.label}....${edge.a.data.doubleResult},,,',
-          );
+          // print(
+          //   '(FFE1)${edge.edgeExtra.label}....${edge.a.data.doubleResult},,,',
+          // );
         }
         isFirstEdge = false;
         edgeFound = true;
       }
     }
-    print('(FFE4)${edgeFound}');
+    //print('(FFE4)${edgeFound}');
     if ( /*edgeFound*/ true) {
-      print('(FFE2)${nodeContents.input}....');
+      //print('(FFE2)${nodeContents.input}....');
 
       /* ////////////CODE FOR UNLABELLED EDGES
 
@@ -846,15 +864,15 @@ class _MyHomePageState extends State<MyHomePage> {
           Expression expression = Expression.parse(input!);
           final evaluator = const ExpressionEvaluator();
           total = evaluator.eval(expression, mapOfLabels);
-          print(
-            '(FFL1)${nodeContents.uid}----${mapOfLabels}....${expression}>>>>${total}',
-          );
+          // print(
+          //   '(FFL1)${nodeContents.uid}----${mapOfLabels}....${expression}>>>>${total}',
+          // );
           setNodeKind(nodeContents.uid, kd);
         } catch (e) {
           total = 0.0;
-          print('(FFL2)${e}....${input},,,,${mapOfLabels}');
+          //print('(FFL2)${e}....${input},,,,${mapOfLabels}');
         }
-        print('(FFL3)${mapOfLabels}....${args.values()},,,,${total}');
+        //print('(FFL3)${mapOfLabels}....${args.values()},,,,${total}');
       }
     }
     setControllerResult(
@@ -862,7 +880,7 @@ class _MyHomePageState extends State<MyHomePage> {
       value: total, //double.tryParse(nodeContents.input ?? '') ?? 0.0,
     );
     // total = double.tryParse(nodeContents.input ?? '') ?? 0.0;
-    print('(FFP1)${nodeContents.uid}....${nodeContents.kind},,,,${total}');
+    //print('(FFP1)${nodeContents.uid}....${nodeContents.kind},,,,${total}');
     switch (nodeContents.kind) {
       case (ke):
         return '1ERROR 1';
@@ -916,7 +934,7 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   Color setBoxColor(NodeContents node) {
-    //1print('(FF202)${node.uid}....${node.isStartNode},,,,${node.isEndNode}');
+    //1//print('(FF202)${node.uid}....${node.isStartNode},,,,${node.isEndNode}');
     if (node.isStartNode ?? false) {
       return Colors.pinkAccent;
     }
@@ -945,8 +963,8 @@ class _MyHomePageState extends State<MyHomePage> {
       print(
         '(FH7)${_controller.graph.edges[i].a.data.uid}....${_controller.graph.edges[i].b.data.uid}',
       );
-      if ((_controller.graph.edges[i].b.data.uid == data.uid) &&
-          (!_controller.graph.edges[i].edgeExtra.isActive!)) {
+      if (_controller.graph.edges[i].b.data.uid == data.uid)
+           {
         print(
           '(FH8)${_controller.graph.edges[i].a.data.uid}....${_controller.graph.edges[i].a!.data.kind}',
         );
@@ -1013,28 +1031,29 @@ class _MyHomePageState extends State<MyHomePage> {
                   ElevatedButton(
                     child: const Text('Enter'),
                     onPressed: () {
+                       _controller.pushSystem();
                       String value = dataEntryController!.text;
                       // double? doubleValue = double.tryParse(value);
                       print('(FH5)${value}++++${data.uid}');
                       double? doubleValue = double.tryParse(value);
 
-                        setState(() {
-                          // if (doubleValue == null) {
-                          //   setControllerKind(uid: data.uid, kind: ks);
-                          // } else {
-                          //   setControllerKind(uid: data.uid, kind: kd);
-                          //   double? doubleValue = double.tryParse(value);
-                          //   setControllerInput(uid: data.uid, value: value);
-                          //   setControllerResult(
-                          //     uid: data.uid,
-                          //     value: doubleValue ?? 'Y',
-                          //   );
-                          // }
-                          if (data.kind != kg) {
-                            setControllerInput(uid: data.uid, value: value);
-                          }
-                        });
-
+                      setState(() {
+                        // if (doubleValue == null) {
+                        //   setControllerKind(uid: data.uid, kind: ks);
+                        // } else {
+                        //   setControllerKind(uid: data.uid, kind: kd);
+                        //   double? doubleValue = double.tryParse(value);
+                        //   setControllerInput(uid: data.uid, value: value);
+                        //   setControllerResult(
+                        //     uid: data.uid,
+                        //     value: doubleValue ?? 'Y',
+                        //   );
+                        // }
+                        if (data.kind != kg) {
+                          setControllerInput(uid: data.uid, value: value);
+                        }
+                      });
+                       _controller.pushSystem();
                       Navigator.of(context).pop();
                     },
                   ),
@@ -1082,7 +1101,7 @@ class _MyHomePageState extends State<MyHomePage> {
                   TextField(
                     controller: textEditingController,
                     onChanged: (value) {
-                      //1print('(FF12)');
+                      //1//print('(FF12)');
                     },
                   ),
 
@@ -1091,12 +1110,14 @@ class _MyHomePageState extends State<MyHomePage> {
                       ElevatedButton(
                         child: const Text('Enter'),
                         onPressed: () {
+                          _controller.pushSystem();
                           String value = textEditingController!.text;
                           setState(() {
                             if (data.kind != kg) {
                               setControllerInput(uid: data.uid, value: value);
                             }
                           });
+                          _controller.pushSystem();
                           Navigator.of(context).pop();
                         },
                       ),
@@ -1109,6 +1130,7 @@ class _MyHomePageState extends State<MyHomePage> {
                               value: true,
                             );
                           });
+                          _controller.pushSystem();
                           Navigator.of(context).pop();
                         },
                       ),
@@ -1127,6 +1149,7 @@ class _MyHomePageState extends State<MyHomePage> {
                               );
                             }
                           });
+                          _controller.pushSystem();
                           Navigator.of(context).pop();
                         },
                       ),
@@ -1137,9 +1160,12 @@ class _MyHomePageState extends State<MyHomePage> {
                       ElevatedButton(
                         child: const Text('Add node'),
                         onPressed: () {
-                          //1print('(FF13A)');
+                          //1//print('(FF13A)');
 
                           /*_controller.*/
+                          setState(() {
+
+
                           addEdgeByData(
                             nodeA: data,
                             nodeB: NodeContents(
@@ -1148,11 +1174,12 @@ class _MyHomePageState extends State<MyHomePage> {
                               input: '',
                               isDataEntry: false,
                             ),
-                            isActive: true,
                           );
                           _uidMaster++;
+                          });
                           // _nodes.clear();
                           // _edges.clear();
+                          _controller.pushSystem();
                           Navigator.of(context).pop();
                         },
                       ),
@@ -1164,9 +1191,10 @@ class _MyHomePageState extends State<MyHomePage> {
                         child: const Text('Nullify node'),
                         onPressed: () {
                           setState(() {
-                            //1print('(FF410)');
+                            //1//print('(FF410)');
                             setControllerInput(uid: data.uid, value: '');
                           });
+                          _controller.pushSystem();
                           Navigator.of(context).pop();
                         },
                       ),
@@ -1174,7 +1202,7 @@ class _MyHomePageState extends State<MyHomePage> {
                         child: const Text('Delete node'),
                         onPressed: () {
                           setState(() {
-                            print('(FF411)${data.uid}');
+                            //print('(FF411)${data.uid}');
                             for (
                               int i = 0;
                               i < _controller.graph.groups.length;
@@ -1217,21 +1245,21 @@ class _MyHomePageState extends State<MyHomePage> {
                                       data.uid) ||
                                   (_controller.graph.edges[i].b.data.uid ==
                                       data.uid)) {
-                                print(
-                                      '(FF412)${_controller.graph.edges[i].a.data.uid}....${_controller.graph.edges[i].b.data.uid}',
-                                );
+                                // print(
+                                //   '(FF412)${_controller.graph.edges[i].a.data.uid}....${_controller.graph.edges[i].b.data.uid}',
+                                // );
                                 /*_controller.*/
                                 deleteEdgeByData(
                                   nodeA: _controller.graph.edges[i].a.data,
                                   nodeB: _controller.graph.edges[i].a.data,
                                 );
                               }
-
                             }
                             // setControllerInput(uid: data.uid, value: null);
-                            print('(FF413)${data.uid}');
+                            //print('(FF413)${data.uid}');
                             _controller.deleteNodeByData(data);
                           });
+                          _controller.pushSystem();
                           Navigator.of(context).pop();
                         },
                       ),
@@ -1243,13 +1271,13 @@ class _MyHomePageState extends State<MyHomePage> {
                         child: const Text('Set start node'),
                         onPressed: () {
                           setState(() {
-                            //1print('(FF16)');
+                            //1//print('(FF16)');
                             setControllerIsStartNode(
                               uid: data.uid!,
                               value: true,
                             );
                           });
-
+                          _controller.pushSystem();
                           Navigator.of(context).pop();
                         },
                       ),
@@ -1257,20 +1285,21 @@ class _MyHomePageState extends State<MyHomePage> {
                       ElevatedButton(
                         child: const Text('Set end node'),
                         onPressed: () {
-                          //1print('(FF17)');
+                          //1//print('(FF17)');
                           setState(() {
-                            //1print('(FF16)');
+                            //1//print('(FF16)');
                             setControllerIsEndNode(uid: data.uid!, value: true);
                           });
-
+                          _controller.pushSystem();
                           Navigator.of(context).pop();
                         },
                       ),
                       ElevatedButton(
                         child: const Text('Clear all node status'),
                         onPressed: () {
-                          //1print('(FF17)');
+                          //1//print('(FF17)');
                           clearAllNodeStatus();
+                          _controller.pushSystem();
                           Navigator.of(context).pop();
                         },
                       ),
@@ -1287,7 +1316,7 @@ class _MyHomePageState extends State<MyHomePage> {
                               value: true,
                             );
                           });
-
+                          _controller.pushSystem();
                           Navigator.of(context).pop();
                         },
                       ),
@@ -1296,7 +1325,7 @@ class _MyHomePageState extends State<MyHomePage> {
                               child: const Text('Goto group'),
                               onPressed: () {
                                 chosenGroup = getGroupFromNodeUid(data.uid)!;
-                                debugPrint('(FFP1)${chosenGroup.name}');
+                                //debugprint('(FFP1)${chosenGroup.name}');
                                 Navigator.of(context).pop();
                                 showGroupsDialog();
                               },
@@ -1305,7 +1334,7 @@ class _MyHomePageState extends State<MyHomePage> {
                       ElevatedButton(
                         child: const Text('Make chain'),
                         onPressed: () {
-                          //1print('(FF700)');
+                          //1//print('(FF700)');
                           NodeContents currentNodeContents = data;
                           double rootNodeX = getNodePosition(data.uid)!.x;
                           double rootNodeY = getNodePosition(data.uid)!.y;
@@ -1321,7 +1350,6 @@ class _MyHomePageState extends State<MyHomePage> {
                             addEdgeByData(
                               nodeA: currentNodeContents,
                               nodeB: nextNodeContents,
-                              isActive: true,
                               label: '',
                             );
                             vector.Vector2 nextPos = vector.Vector2(
@@ -1329,7 +1357,7 @@ class _MyHomePageState extends State<MyHomePage> {
                               rootNodeY -
                                   ((i.toDouble() + 1) * chainYincrement),
                             );
-                            //1print('(FF747)${rootNodeX}....${rootNodeY},,,,${nextPos}');
+                            //1//print('(FF747)${rootNodeX}....${rootNodeY},,,,${nextPos}');
                             setNodePosition(nextNodeContents.uid, nextPos);
                             setControllerInput(
                               uid: nextNodeContents.uid,
@@ -1338,7 +1366,7 @@ class _MyHomePageState extends State<MyHomePage> {
                             _uidMaster++;
                             currentNodeContents = nextNodeContents;
                           }
-
+                          _controller.pushSystem();
                           Navigator.of(context).pop();
                         },
                       ),
@@ -1369,7 +1397,7 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   Widget drawNode(NodeContents data) {
-    //1print('(FF430)${data.uid}');
+    //1//print('(FF430)${data.uid}');
 
     if (data.isDataEntry ?? false) {
       return Text((data.doubleResult ?? '').toString());
@@ -1386,7 +1414,7 @@ class _MyHomePageState extends State<MyHomePage> {
               'NO Group';
           return Text('G: ' + groupName);
         case (kd):
-          print('(FFQ1)${data.uid}....${getResult(data)}');
+          //print('(FFQ1)${data.uid}....${getResult(data)}');
           return Text('${inputString}>${getResult(data)}');
         case (kt):
           return Text('${inputString}>${getResult(data)}');
@@ -1468,8 +1496,7 @@ class _MyHomePageState extends State<MyHomePage> {
                   }
                   for (int i = 0; i < _controller.graph.edges.length; i++) {
                     if (_controller.graph.edges[i].b.data.uid == data.uid) {
-                      if ((_controller.graph.edges[i].a.data.kind == kt) &&
-                          (_controller.graph.edges[i].edgeExtra.isActive!)) {
+                      if (_controller.graph.edges[i].a.data.kind == kt)  {
                         setControllerKind(uid: data.uid, kind: kt);
                         break;
                       }
@@ -1518,7 +1545,7 @@ class _MyHomePageState extends State<MyHomePage> {
                       }
                     }
                   }
-                  print('(FFQ2)${data.uid}....${isInCollapsedGroup}');
+                  //print('(FFQ2)${data.uid}....${isInCollapsedGroup}');
                   if (isInCollapsedGroup) {
                     resultWidth = 20;
                   } else {
@@ -1553,7 +1580,7 @@ class _MyHomePageState extends State<MyHomePage> {
                   );
                   return GestureDetector(
                     onTap: () {
-                      //1print('(FF10)');
+                      //1//print('(FF10)');
                       onNodeTap(data);
                     },
 
@@ -1602,13 +1629,11 @@ class _MyHomePageState extends State<MyHomePage> {
                   if ((isUidEqual(edgeOutputNodeContentsA, a)) &&
                       (isUidEqual(edgeOutputNodeContentsB, b)))
                     color = Colors.green;
-                  print(
-                    '(FF762)${a.uid}....${b.uid},,,,${isEdgeActive(uidA: a.uid, uidB: b.uid)}',
-                  );
+                  // print(
+                  //   '(FF762)${a.uid}....${b.uid},,,,${isEdgeActive(uidA: a.uid, uidB: b.uid)}',
+                  // );
                   //dumpGraph();
-                  if (!isEdgeActive(uidA: a.uid, uidB: b.uid)) {
-                    color = Colors.grey;
-                  }
+
                   Widget aE = arrowEdge(
                     distance: distance,
                     a: a,
@@ -1659,7 +1684,7 @@ class _MyHomePageState extends State<MyHomePage> {
       angle = pi;
       reverse = true;
     }
-    print('(FF2)${distance}....${reverse}');
+    //print('(FF2)${distance}....${reverse}');
     // final String label = (getEdgeFromNodeUids(uidA: a.uid, uidB: b.uid)!.edgeExtra!.label)?? '?';
     // List<Widget> labelList = [Text(label)];
     // if (_controller.graph.edges.contains(getEdgeFromNodeUids(uidA: a.uid, uidB: b.uid))){
@@ -1698,6 +1723,7 @@ class _MyHomePageState extends State<MyHomePage> {
                               label: labelController.text,
                             );
                           });
+                          _controller.pushSystem();
                           Navigator.of(context).pop();
                         },
                       ),
@@ -1707,6 +1733,7 @@ class _MyHomePageState extends State<MyHomePage> {
                             child: const Text('Delete edge'),
                             onPressed: () {
                               deleteEdge(a: a, b: b);
+                              _controller.pushSystem();
                               Navigator.of(context).pop();
                             },
                           ),
@@ -1723,33 +1750,9 @@ class _MyHomePageState extends State<MyHomePage> {
                               addEdgeByData(
                                 nodeA: b,
                                 nodeB: a,
-                                isActive: edgeExtra.isActive,
                                 label: edgeExtra.label,
                               );
-                              Navigator.of(context).pop();
-                            },
-                          ),
-
-                          ElevatedButton(
-                            child: isEdgeActive(uidA: a.uid, uidB: b.uid)
-                                ? Text('Make passive')
-                                : Text('Make active'),
-                            onPressed: () {
-                              //1print(
-                              //1  '(FF763)${isEdgeActive(uidA: a.uid, uidB: b.uid)}',
-                              //1);
-                              setEdgeExtraIsActive(
-                                uidA: a.uid,
-                                uidB: b.uid,
-                                isActive: !isEdgeActive(
-                                  uidA: a.uid,
-                                  uidB: b.uid,
-                                ),
-                              );
-                              //1print(
-                              //1  '(FF76)${a.uid}....${b.uid},,,,${isEdgeActive(uidA: a.uid, uidB: b.uid)}',
-                              //1);
-                              //dumpGraph();
+                              _controller.pushSystem();
                               Navigator.of(context).pop();
                             },
                           ),
@@ -1762,6 +1765,7 @@ class _MyHomePageState extends State<MyHomePage> {
                             onPressed: () {
                               edgeInputNodeContentsA = a;
                               edgeInputNodeContentsB = b;
+                              _controller.pushSystem();
                               Navigator.of(context).pop();
                             },
                           ),
@@ -1770,6 +1774,7 @@ class _MyHomePageState extends State<MyHomePage> {
                             onPressed: () {
                               edgeCommonNodeContentsA = a;
                               edgeCommonNodeContentsB = b;
+                              _controller.pushSystem();
                               Navigator.of(context).pop();
                             },
                           ),
@@ -1778,6 +1783,7 @@ class _MyHomePageState extends State<MyHomePage> {
                             onPressed: () {
                               edgeOutputNodeContentsA = a;
                               edgeOutputNodeContentsB = b;
+                              _controller.pushSystem();
                               Navigator.of(context).pop();
                             },
                           ),
@@ -1813,7 +1819,7 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 
-  void addEdges(bool isActive) {
+  void addEdges() {
     for (int i = 0; i < _controller.graph.nodes.length; i++) {
       if (_controller.graph.nodes[i].data.isStartNode ?? false)
         for (int j = 0; j < _controller.graph.nodes.length; j++) {
@@ -1821,7 +1827,6 @@ class _MyHomePageState extends State<MyHomePage> {
             addEdgeByData(
               nodeA: _controller.graph.nodes[i].data,
               nodeB: _controller.graph.nodes[j].data,
-              isActive: isActive,
             );
           }
         }
@@ -1977,7 +1982,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
   void clearAllNodeStatus() {
     setState(() {
-      //1print('(FF16)');
+      //1//print('(FF16)');
       for (int i = 0; i < _controller.graph.nodes.length; i++) {
         int uid = _controller.graph.nodes[i].data.uid!;
         setControllerIsStartNode(uid: uid, value: false);
@@ -2013,14 +2018,12 @@ class _MyHomePageState extends State<MyHomePage> {
           addEdgeByData(
             nodeA: getNodeFromUid(uidA)!.data,
             nodeB: getNodeFromUid(groupNodeUid)!.data,
-            isActive: edge.edgeExtra.isActive,
             label: edge.edgeExtra.label,
           );
           debugPrint('(FQ5)${groupIndex}|${groupNodeUid}}');
           addEdgeByData(
             nodeA: getNodeFromUid(groupNodeUid)!.data,
             nodeB: getNodeFromUid(uidB)!.data,
-            isActive: edge.edgeExtra.isActive,
             label: edge.edgeExtra.label,
           );
           deleteEdgeByUid(uidA: uidA, uidB: uidB);
@@ -2035,14 +2038,12 @@ class _MyHomePageState extends State<MyHomePage> {
           addEdgeByData(
             nodeA: getNodeFromUid(groupNodeUid)!.data,
             nodeB: getNodeFromUid(uidB)!.data,
-            isActive: edge.edgeExtra.isActive,
             label: edge.edgeExtra.label,
           );
           debugPrint('(FQ5)${groupIndex}|${groupNodeUid}}');
           addEdgeByData(
             nodeA: getNodeFromUid(uidA)!.data,
             nodeB: getNodeFromUid(groupNodeUid)!.data,
-            isActive: edge.edgeExtra.isActive,
             label: edge.edgeExtra.label,
           );
           deleteEdgeByUid(uidA: uidA, uidB: uidB);
@@ -2062,29 +2063,29 @@ class _MyHomePageState extends State<MyHomePage> {
       int uidB = edge.b.data.uid!;
       bool aInGroup = chosenGroup.nodeUids!.contains(uidA);
       bool bInGroup = chosenGroup.nodeUids!.contains(uidB);
-      bool aIsGroupNode =
-      (chosenGroup.groupNodeUid == uidA);
-      bool bIsGroupNode =
-      (chosenGroup.groupNodeUid == uidB);
+      bool aIsGroupNode = (chosenGroup.groupNodeUid == uidA);
+      bool bIsGroupNode = (chosenGroup.groupNodeUid == uidB);
       debugPrint(
         '(FK1)${i}.${edge.edgeExtra.label},${uidA};${uidB}:${aInGroup}@${bInGroup}|${aIsGroupNode}~${bIsGroupNode}',
       );
-      if (aIsGroupNode){
-        for (int j = 0; j < _controller.graph.edges.length; j++){
+      if (aIsGroupNode) {
+        for (int j = 0; j < _controller.graph.edges.length; j++) {
           Edge edge2 = _controller.graph.edges[j];
           int uidB2 = edge2.b.data.uid!;
           bool b2GroupNode = (chosenGroup.groupNodeUid! == uidB2);
           String? label = edge.edgeExtra.label;
           bool isSameLabel = (label == edge2.edgeExtra.label);
 
-            if (b2GroupNode && isSameLabel){
-              addEdgeByData(nodeA: edge2.a.data, nodeB: edge.b.data,
-                  isActive: (edge.edgeExtra.isActive! || edge2.edgeExtra.isActive!),
-                  label: edge.edgeExtra.label);
-              deleteEdgeByData(nodeA: edge.a.data, nodeB: edge.b.data);
-              deleteEdgeByData(nodeA: edge2.a.data, nodeB: edge2.b.data);
-            }
-      //    List<String> incomingLablesList = chosenGroup.incomingLabels!.split(',');
+          if (b2GroupNode && isSameLabel) {
+            addEdgeByData(
+              nodeA: edge2.a.data,
+              nodeB: edge.b.data,
+              label: edge.edgeExtra.label,
+            );
+            deleteEdgeByData(nodeA: edge.a.data, nodeB: edge.b.data);
+            deleteEdgeByData(nodeA: edge2.a.data, nodeB: edge2.b.data);
+          }
+          //    List<String> incomingLablesList = chosenGroup.incomingLabels!.split(',');
           int groupIndex = getGroupIndexFromGroupName(chosenGroup.name)!;
           // _controller.graph.groups[groupIndex].incomingLabels!.replaceAll(label! + ',', '');
           // _controller.graph.groups[groupIndex].outgoingLabels!.replaceAll(label! + ',', '');
@@ -2092,18 +2093,20 @@ class _MyHomePageState extends State<MyHomePage> {
         }
       }
 
-      if (bIsGroupNode){
-        for (int j = 0; j < _controller.graph.edges.length; j++){
+      if (bIsGroupNode) {
+        for (int j = 0; j < _controller.graph.edges.length; j++) {
           Edge edge2 = _controller.graph.edges[j];
           int uidA2 = edge2.a.data.uid!;
           bool a2GroupNode = (chosenGroup.groupNodeUid! == uidA2);
           String? label = edge.edgeExtra.label;
           bool isSameLabel = (label == edge2.edgeExtra.label);
 
-          if (a2GroupNode && isSameLabel){
-            addEdgeByData(nodeA: edge.a.data, nodeB: edge2.b.data,
-                isActive: (edge.edgeExtra.isActive! || edge2.edgeExtra.isActive!),
-                label: edge.edgeExtra.label);
+          if (a2GroupNode && isSameLabel) {
+            addEdgeByData(
+              nodeA: edge.a.data,
+              nodeB: edge2.b.data,
+              label: edge.edgeExtra.label,
+            );
             deleteEdgeByData(nodeA: edge.a.data, nodeB: edge.b.data);
             deleteEdgeByData(nodeA: edge2.a.data, nodeB: edge2.b.data);
           }
@@ -2114,36 +2117,19 @@ class _MyHomePageState extends State<MyHomePage> {
           debugPrint('(FK7B)${groupIndex}|${groupNodeUid}}?${label}');
         }
       }
-
-
     }
   }
 
-
-
   void collapseGroup() {
-    debugPrint(
-      '(FI23)${chosenGroup.nodeUids}....${chosenGroup.name}',
-    );
+    debugPrint('(FI23)${chosenGroup.nodeUids}....${chosenGroup.name}');
     if (chosenGroup == nullGroup) {
-      toastification.show(
-        context: context,
-        title: Text('Select group'),
-      );
+      toastification.show(context: context, title: Text('Select group'));
     } else {
       if (chosenGroup.groupNodeUid != null) {
-        vector.Vector2 pos = getNodeFromUid(
-          chosenGroup.groupNodeUid,
-        )!.position;
-        for (
-        int i = 0;
-        i < chosenGroup.nodeUids!.length;
-        i++
-        ) {
+        vector.Vector2 pos = getNodeFromUid(chosenGroup.groupNodeUid)!.position;
+        for (int i = 0; i < chosenGroup.nodeUids!.length; i++) {
           setNodePosition(chosenGroup.nodeUids![i], pos);
-          print(
-            '(FI31B)${i}....${chosenGroup.nodeUids![i]},,,,${pos}',
-          );
+          print('(FI31B)${i}....${chosenGroup.nodeUids![i]},,,,${pos}');
         }
       } else {
         double topY = -double.maxFinite;
@@ -2164,45 +2150,21 @@ class _MyHomePageState extends State<MyHomePage> {
           }
         }
         debugPrint('(FI11)${topX}....${topY}...${topUid}');
-        int groupNodeUid = createNode(
-          kind: kg,
-          isDataEntry: false,
-        );
+        int groupNodeUid = createNode(kind: kg, isDataEntry: false);
         debugPrint('(FI12)${topX}....${topY}...${topUid}');
-        setGroupNodeUid(
-          groupName: chosenGroup.name,
-          nodeUid: groupNodeUid,
-        );
-        addNodeToGroup(
-          groupName: chosenGroup.name,
-          nodeUid: groupNodeUid,
-        );
-        setGroupIsCollapsed(
-          groupName: chosenGroup.name,
-          isCollapsed: true,
-        );
+        setGroupNodeUid(groupName: chosenGroup.name, nodeUid: groupNodeUid);
+        addNodeToGroup(groupName: chosenGroup.name, nodeUid: groupNodeUid);
+        setGroupIsCollapsed(groupName: chosenGroup.name, isCollapsed: true);
         debugPrint('(FI13)${topX}....${topY}...${topUid}');
-        setNodePosition(
-          groupNodeUid,
-          vector.Vector2(topX, topY),
-        );
-        debugPrint(
-          '(FI14)${topX}....${topY}...${topUid}????${nodeUids}',
-        );
+        setNodePosition(groupNodeUid, vector.Vector2(topX, topY));
+        debugPrint('(FI14)${topX}....${topY}...${topUid}????${nodeUids}');
         setState(() {
           for (int i = 0; i < nodeUids.length; i++) {
-            setNodePosition(
-              nodeUids[i],
-              vector.Vector2(topX, topY),
-            );
-            print(
-              '(FI31)${i}....${nodeUids[i]},,,,${topX}<<<<${topY}',
-            );
+            setNodePosition(nodeUids[i], vector.Vector2(topX, topY));
+            print('(FI31)${i}....${nodeUids[i]},,,,${topX}<<<<${topY}');
           }
         });
-        print(
-          '(FH40)${chosenGroup.name}....${_controller.graph.groups}',
-        );
+        print('(FH40)${chosenGroup.name}....${_controller.graph.groups}');
       }
       // reconnectNodesThroughGroupNode(
       //   chosenGroup.groupNodeUid!,
@@ -2212,11 +2174,11 @@ class _MyHomePageState extends State<MyHomePage> {
     setState(() {});
     dumpGraph();
     Navigator.of(context).pop();
-
   }
 
   void expandGroup() {
     // disconnectNodesThroughGroupNode(chosenGroup.groupNodeUid!);
+    _controller.pushSystem();
     Navigator.of(context).pop();
   }
 
@@ -2305,6 +2267,8 @@ class _MyHomePageState extends State<MyHomePage> {
                         }
                       });
                       setStateMain(() {});
+                      _controller.pushSystem();
+
                       Navigator.of(context).pop();
                     },
                     child: Text('Add highlighted nodes to group'),
@@ -2347,6 +2311,7 @@ class _MyHomePageState extends State<MyHomePage> {
                           print('(FH10)${group.name}....${group.nodeUids}');
                         }
                       });
+                      _controller.pushSystem();
                       Navigator.of(context).pop();
                     },
                     child: Text('Remove highlighted nodes from group'),
@@ -2367,30 +2332,43 @@ class _MyHomePageState extends State<MyHomePage> {
                             j < _controller.graph.groups.length;
                             j++
                           ) {
-                            for (
-                              int k = 0;
-                              k < _controller.graph.groups[j].nodeUids!.length;
-                              k++
-                            ) {
-                              print(
-                                '(FH30)${i}<${j}>${k}....${_controller.graph.groups[j].nodeUids},,,,${_controller.graph.nodes[i].data.uid}',
-                              );
+                            if (chosenGroup.name ==
+                                _controller.graph.groups[j].name) {
+                              for (
+                                int k = 0;
+                                k <
+                                    _controller
+                                        .graph
+                                        .groups[j]
+                                        .nodeUids!
+                                        .length;
+                                k++
+                              ) {
+                                print(
+                                  '(FH30)${i}<${j}>${k}....${_controller.graph.groups[j].nodeUids},,,,${_controller.graph.nodes[i].data.uid}',
+                                );
 
-                              if (_controller.graph.groups[j].nodeUids![k] ==
-                                  _controller.graph.nodes[i].data.uid) {
-                                setState(() {
-                                  _controller.graph.nodes[i].data.isHighlight =
-                                      true;
-                                  print(
-                                    '(FH31)${i}<${j}>${k}....${_controller.graph.groups[j].nodeUids},,,,${_controller.graph.nodes[i].data.uid}',
-                                  );
-                                });
-                                setStateMain(() {});
+                                if (_controller.graph.groups[j].nodeUids![k] ==
+                                    _controller.graph.nodes[i].data.uid) {
+                                  setState(() {
+                                    _controller
+                                            .graph
+                                            .nodes[i]
+                                            .data
+                                            .isHighlight =
+                                        true;
+                                    print(
+                                      '(FH31)${i}<${j}>${k}....${_controller.graph.groups[j].nodeUids},,,,${_controller.graph.nodes[i].data.uid}',
+                                    );
+                                  });
+                                  setStateMain(() {});
+                                }
                               }
                             }
                           }
                         }
                       });
+                      _controller.pushSystem();
                       Navigator.of(context).pop();
                     },
                     child: Text('Highlight nodes of group'),
@@ -2412,6 +2390,7 @@ class _MyHomePageState extends State<MyHomePage> {
                           );
                         });
                       }
+                      _controller.pushSystem();
                       Navigator.of(context).pop();
                     },
                   ),
@@ -2433,6 +2412,7 @@ class _MyHomePageState extends State<MyHomePage> {
                         print(
                           '(FH40)${chosenGroup.name}....${_controller.graph.groups}',
                         );
+                        _controller.pushSystem();
                         Navigator.of(context).pop();
                       }
                     },
@@ -2444,7 +2424,7 @@ class _MyHomePageState extends State<MyHomePage> {
                         onPressed: () {
                           debugPrint('(FI22)${chosenGroup}');
                           collapseGroup();
-                           },
+                        },
                       ),
                       ElevatedButton(
                         child: Text('Expand group'),
@@ -2494,6 +2474,7 @@ class _MyHomePageState extends State<MyHomePage> {
                           },
                         );
                       }
+
                       Navigator.of(context).pop();
                     },
                     child: Text('Save group'),
@@ -2692,6 +2673,7 @@ class _MyHomePageState extends State<MyHomePage> {
                         deserializeData3: deserializeNodeContents,
                         uidMaster: _uidMaster,
                       );
+                      _controller.pushSystem();
                       Navigator.pop(context);
                       // _uidMaster = _controller.graph.addGroupToGraph(
                       //   json,
@@ -2794,7 +2776,7 @@ class _MyHomePageState extends State<MyHomePage> {
                           TextField(
                             controller: filenameTextEditingController,
                             onChanged: (value) async {
-                              //1print('(FF121)${value}');
+                              //1//print('(FF121)${value}');
                               models.DocumentList result = await databases!
                                   .listDocuments(
                                     databaseId: kDatabaseID,
@@ -2820,7 +2802,7 @@ class _MyHomePageState extends State<MyHomePage> {
                             child: const Text('save'),
                             onPressed: () async {
                               _json = _controller.toJson();
-                              print('(FF710)${_json}');
+                              //print('(FF710)${_json}');
                               var result = await databases!.createDocument(
                                 databaseId: kDatabaseID,
                                 collectionId: kSpreadsheets,
@@ -2893,7 +2875,7 @@ class _MyHomePageState extends State<MyHomePage> {
                                     setState(() {
                                       chosenDocument = value!;
                                     });
-                                    print('(FF352)${value!.data['filename']}');
+                                    //print('(FF352)${value!.data['filename']}');
                                   },
                                   isExpanded: true,
                                   focusColor: Colors.transparent,
@@ -3002,7 +2984,7 @@ class _MyHomePageState extends State<MyHomePage> {
                                     setState(() {
                                       chosenDocument = value!;
                                     });
-                                    print('(FF352)${value!.data['filename']}');
+                                    //print('(FF352)${value!.data['filename']}');
                                   },
                                   isExpanded: true,
                                   focusColor: Colors.transparent,
@@ -3043,12 +3025,12 @@ class _MyHomePageState extends State<MyHomePage> {
         ElevatedButton(
           onPressed: () {
             _controller.scale = 1;
-            //1print('(FF741)${_controller.graph.nodes.length}');
+            //1//print('(FF741)${_controller.graph.nodes.length}');
             for (int i = 0; i < _controller.graph.nodes.length; i++) {
               NodeContents n = _controller.graph.nodes[i].data;
-              //1print('(FF742)${i}....${n}');
+              //1//print('(FF742)${i}....${n}');
               _controller.deleteNodeByData(n);
-              //1print('(FF749)${i}');
+              //1//print('(FF749)${i}');
             }
           },
           child: const Text('reset'),
@@ -3056,15 +3038,10 @@ class _MyHomePageState extends State<MyHomePage> {
         ElevatedButton(
           child: const Text('add edges'),
           onPressed: () {
-            addEdges(true);
+            addEdges();
           },
         ),
-        ElevatedButton(
-          child: const Text('add passive edges'),
-          onPressed: () {
-            addEdges(false);
-          },
-        ),
+
         ElevatedButton(
           child: const Text('align horiz.'),
           onPressed: () {
@@ -3107,13 +3084,22 @@ class _MyHomePageState extends State<MyHomePage> {
         ElevatedButton(
           onPressed: () {
             setState(() {
-              for (int i = 0; i < _controller.graph.nodes.length; i++){
+              for (int i = 0; i < _controller.graph.nodes.length; i++) {
                 _controller.graph.nodes[i].data.isHighlight = true;
               }
             });
           },
           child: const Text('highlight all nodes'),
         ),
+        ElevatedButton(
+          onPressed: () {
+            setState(() {
+              popSystem();
+              });
+          },
+          child: const Text('undo'),
+        ),
+        Text('...${_controller.stackIndex}'),
         Slider(
           value: _scale,
           min: _controller.minScale,
@@ -3141,7 +3127,7 @@ double? getX({int? uid}) {
       break;
     }
   }
-  //1print('(FF9)${uid}....${x}');
+  //1//print('(FF9)${uid}....${x}');
   return x;
 }
 
@@ -3169,13 +3155,13 @@ class DrawArrow extends CustomClipper<Path> {
     path.lineTo(size.width / 2, 0 + boxHeight);
     path.lineTo(0, 0 + boxHeight);
     path.close();
-    //1print('(FF1)${size}');
+    //1//print('(FF1)${size}');
     return path;
   }
 
   @override
   bool shouldReclip(covariant CustomClipper<Path> oldClipper) {
-    // //1print('(FF3)');
+    // //1//print('(FF3)');
     return true; /*throw UnimplementedError();*/
   }
 }

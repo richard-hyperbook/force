@@ -180,12 +180,12 @@ class _ForceDirectedGraphState extends State<ForceDirectedGraphWidget>
 
     final edges = _controller.graph.edges
         .where((element) {
-          print(
-            '(FF3001)${element.a.position.x},,,,${element.a.position.y},,,,${element.distance}....',
-          );
+          // print(
+          //   '(FF3001)${element.a.position.x},,,,${element.a.position.y},,,,${element.distance}....',
+          // );
           final a = Offset(element.a.position.x, element.a.position.y);
           final b = Offset(element.b.position.x, element.b.position.y);
-          print('(FF3002)${a}...${b}');
+          //print('(FF3002)${a}...${b}');
           return _inRect(a, paintBound) ||
               _inRect(b, paintBound) ||
               _isLineIntersectsRect(a, b, paintBound);
@@ -198,7 +198,7 @@ class _ForceDirectedGraphState extends State<ForceDirectedGraphWidget>
             e.distance,
           );
           assert(child is! EdgeWidget);
-          print('(FF3003)${e}...${child.toStringDeep()}');
+          //print('(FF3003)${e}...${child.toStringDeep()}');
           return EdgeWidget(edge: e, child: child);
         });
 
@@ -480,7 +480,7 @@ class ForceDirectedGraphRenderObject extends RenderBox
           ..translate(-moveOffset.dx, -moveOffset.dy);
         context.paintChild(child, finalOffset);
        //  context.paintChild(ChildType(), offset)
-        print('(FFE50)${child.runtimeType}....${child}');
+        //print('(FFE50)${child.runtimeType}....${child}');
 
         final childOffset = moveOffset + center - offset - childCenter;
 
@@ -495,9 +495,9 @@ class ForceDirectedGraphRenderObject extends RenderBox
           )
           ..rotateZ(angle)
           ..translate(-childCenter.dx, -childCenter.dy);
-        print(
-          '(FF3010)${edge.a.data.uid}....${edge.b.data.uid},,,,${edgeCenter}====${angle}',
-        );
+        // print(
+        //   '(FF3010)${edge.a.data.uid}....${edge.b.data.uid},,,,${edgeCenter}====${angle}',
+        // );
       } else {
         throw Exception('Unknown child'); // coverage:ignore-line
       }
