@@ -183,8 +183,10 @@ class _ForceDirectedGraphState extends State<ForceDirectedGraphWidget>
           // print(
           //   '(FF3001)${element.a.position.x},,,,${element.a.position.y},,,,${element.distance}....',
           // );
-          final a = Offset(element.a.position.x, element.a.position.y);
-          final b = Offset(element.b.position.x, element.b.position.y);
+      Node? nodeA = getNodeFromUid(element.uidA);
+      Node? nodeB = getNodeFromUid(element.uidB);
+          final a = Offset(nodeA!.position.x, nodeA!.position.y);
+          final b = Offset(nodeB!.position.x, nodeB!.position.y);
           //print('(FF3002)${a}...${b}');
           return _inRect(a, paintBound) ||
               _inRect(b, paintBound) ||
@@ -193,8 +195,8 @@ class _ForceDirectedGraphState extends State<ForceDirectedGraphWidget>
         .map((e) {
           final child = widget.edgesBuilder(
             context,
-            e.a.data,
-            e.b.data,
+            e.getNodeFromUid(e.uidA)!.data,
+            e.getNodeFromUid(e.uidB)!.data,
             e.distance,
           );
           assert(child is! EdgeWidget);
@@ -467,11 +469,13 @@ class ForceDirectedGraphRenderObject extends RenderBox
       } else if (parentData.edge != null) {
         // paint edge
         final edge = parentData.edge!;
-        final edgeCenter = (edge.a.position + edge.b.position) / 2;
+        Node? nodeA = getNodeFromUid(edge.uidA);
+        Node? nodeB = getNodeFromUid(edge.uidB);
+        final edgeCenter = (nodeA!.position + nodeB!.position) / 2;
         final moveOffset = Offset(edgeCenter.x, -edgeCenter.y);
         final finalOffset = -childCenter + moveOffset;
         print(
-          '(FH2)${edge.a.data.uid}>>>>${edge.b.data.uid}....${moveOffset},,,,${finalOffset}++++${center.dx}****${center.dy}',
+          '(FH2)${edge.uidA}>>>>${edge.uidB}....${moveOffset},,,,${finalOffset}++++${center.dx}****${center.dy}',
         );
         final angle = edgeAlwaysUp ? edge.angle : edge.rawAngle;
         context.canvas

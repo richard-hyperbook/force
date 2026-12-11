@@ -122,7 +122,7 @@ class ForceDirectedGraph {
       //print('(FF1004)${edgeData}>>>>${deserializeData3.runtimeType}????${ee}');
       Node nodeA = getNodeFromUidLocal(nodeAFromMap.data.uid)!;
       Node nodeB = getNodeFromUidLocal(nodeBFromMap.data.uid)!;
-      Edge edge = Edge(nodeA, nodeB, ee);
+      Edge edge = Edge(nodeA.data.uid!, nodeB.data.uid!, ee);
       edges.add(edge);
       //print('(FF1005)${nodeA}....${nodeB},,,,${edge}');
     }
@@ -164,7 +164,7 @@ class ForceDirectedGraph {
       print('(FS3)${edgeData}>>>>${deserializeData3.runtimeType}????${ee}');
       Node nodeA = getNodeFromUidLocal(nodeAFromMap.data.uid)!;
       Node nodeB = getNodeFromUidLocal(nodeBFromMap.data.uid)!;
-      Edge edge = Edge(nodeA, nodeB, ee);
+      Edge edge = Edge(nodeA.data.uid!, nodeB.data.uid!, ee);
       edges.add(edge);
       print('(FS4)${nodeA}....${nodeB},,,,${edge}');
     }
@@ -198,11 +198,11 @@ class ForceDirectedGraph {
       }
     }
     for (var edge in edges) {
-      if (edge.a.data.uid! < 0) {
-        edge.a.data.uid = uidMap[edge.a.data.uid];
+      if (edge.uidA < 0) {
+        edge.uidA = uidMap[edge.uidA]!;
       }
-      if (edge.b.data.uid! < 0) {
-        edge.b.data.uid = uidMap[edge.b.data.uid];
+      if (edge.uidB < 0) {
+        edge.uidB = uidMap[edge.uidB]!;
       }
     }
     for (var group in groups) {
@@ -237,7 +237,7 @@ class ForceDirectedGraph {
       children.add(newNode);
       addNode(newNode);
       addEdge(
-        Edge(node, newNode, EdgeExtra(isActiveParam: true)),
+        Edge(node.data.uid!, newNode.data.uid!, EdgeExtra(isActiveParam: true)),
       ); //TOD handle edgextra
       remainingNodes--;
     }
@@ -271,8 +271,8 @@ class ForceDirectedGraph {
       print('(FV1)Multiple edges between nodes');
       // throw Exception('Edge already exists');
       int? edgeIndex = getEdgeIntegerFromNodeUids(
-        uidA: edge.a.data.uid,
-        uidB: edge.b.data.uid,
+        uidA: edge.uidA,
+        uidB: edge.uidB,
       )!;
       edges[edgeIndex].edgeExtra.label =
           ((edges[edgeIndex].edgeExtra.label) ?? '') +
@@ -285,7 +285,7 @@ class ForceDirectedGraph {
 
   void deleteNode(Node node) {
     nodes.remove(node);
-    edges.removeWhere((edge) => edge.a == node || edge.b == node);
+    edges.removeWhere((edge) => edge.uidA == node.data.uid || edge.uidB == node.data.uid);
   }
 
   void deleteEdge(Edge edge) {
@@ -318,10 +318,12 @@ class ForceDirectedGraph {
       final fa = attractionForceDirectionA * attractionForce;
 
       print(
-        '(FJ72)${fa}....${attractionForceDirectionA},,,,${attractionForce}++++${edge.a.data.uid}----${edge.b.data.uid}}',
+        '(FJ72)${fa}....${attractionForceDirectionA},,,,${attractionForce}++++${edge.uidA}----${edge.uidB}}',
       );
-      edge.a.applyForce(fa);
-      edge.b.applyForce(-fa);
+      Node? nodeA = getNodeFromUid(edge.uidA);
+      Node? nodeB = getNodeFromUid(edge.uidB);
+      nodeA!.applyForce(fa);
+      nodeB!.applyForce(-fa);
     }
     bool positionUpdated = false;
     for (final node in nodes) {
@@ -360,21 +362,23 @@ class ForceDirectedGraph {
       'edges': edges
           .map(
             (e) => {
-              'a': /*serializeData == null ? e.a.data :*/ /*serializeData(e.a.data)*/
-                  {
-                    'data': serializeData == null
-                        ? e.a.data
-                        : serializeData(e.a.data),
-                    'position': {'x': e.a.position.x, 'y': e.a.position.y},
-                  },
-              'b': /*serializeData == null ? e.b.data : */ /*serializeData(e.a.data)*/
-                  {
-                    'data': serializeData == null
-                        ? e.b.data
-                        : serializeData(e.b.data),
-                    'position': {'x': e.b.position.x, 'y': e.b.position.y},
-                  },
-
+              'uidA': e.uidA,
+              // 'a': /*serializeData == null ? e.a.data :*/ /*serializeData(e.a.data)*/
+              //     {
+              //       'data': serializeData == null
+              //           ? e.a.data
+              //           : serializeData(e.a.data),
+              //       'position': {'x': e.a.position.x, 'y': e.a.position.y},
+              //     },
+              'uidB': e.uidB,
+              // 'b': /*serializeData == null ? e.b.data : */ /*serializeData(e.a.data)*/
+              //     {
+              //       'data': serializeData == null
+              //           ? e.b.data
+              //           : serializeData(e.b.data),
+              //       'position': {'x': e.b.position.x, 'y': e.b.position.y},
+              //     },
+              //
               // 'b': serializeData == null ? e.b.data : serializeData(e.b.data),
               'edgeExtra': e.edgeExtra.toJson(),
             },
@@ -403,14 +407,14 @@ class ForceDirectedGraph {
     // nodesOfGroup.add(groupNode);
     List<Edge> edgesOfGroup = [];
     for (int i = 0; i < edges.length; i++) {
-      int? uidA = edges[i].a.data.uid;
-      int? uidB = edges[i].b.data.uid;
+      int? uidA = edges[i].uidA;
+      int? uidB = edges[i].uidB;
       debugPrint('(FS22A)${i}....${uidA},,,,${uidB}++++${group!.nodeUids}');
       if (((group!.nodeUids)!.contains(uidA)) &&
           ((group.nodeUids)!.contains(uidB))) {
         Edge negatedEdge = cloneEdge(edges[i]);
-        negatedEdge.a.data.uid = -negatedEdge.a.data.uid!;
-        negatedEdge.b.data.uid = -negatedEdge.b.data.uid!;
+        negatedEdge.uidB = -negatedEdge.uidA!;
+        negatedEdge.uidB = -negatedEdge.uidB!;
         edgesOfGroup.add(negatedEdge);
         debugPrint(
           '(FS22B)${i}....${edgesOfGroup.length},,,,${negatedEdge}++++${group.name}',
@@ -422,6 +426,7 @@ class ForceDirectedGraph {
       negatedGroup.nodeUids![i] = -negatedGroup.nodeUids![i];
     }
     negatedGroup.groupNodeUid = -negatedGroup.groupNodeUid!;
+
     return jsonEncode({
       'nodes': nodesOfGroup
           .map(
@@ -434,27 +439,29 @@ class ForceDirectedGraph {
       'edges': edgesOfGroup
           .map(
             (e) => {
-              'a': /*serializeData == null ? e.a.data :*/ /*serializeData(e.a.data)*/
-                  {
-                    'data': serializeData == null
-                        ? e.a.data
-                        : serializeData(e.a.data),
-                    'position': {'x': e.a.position.x, 'y': e.a.position.y},
-                  },
-              'b': /*serializeData == null ? e.b.data : */ /*serializeData(e.a.data)*/
-                  {
-                    'data': serializeData == null
-                        ? e.b.data
-                        : serializeData(e.b.data),
-                    'position': {'x': e.b.position.x, 'y': e.b.position.y},
-                  },
-
+              'uidA' : e.uidA,
+              // 'a': /*serializeData == null ? e.a.data :*/ /*serializeData(e.a.data)*/
+              //     {
+              //       'data': serializeData == null
+              //           ? e.a.data
+              //           : serializeData(e.a.data),
+              //       'position': {'x': e.a.position.x, 'y': e.a.position.y},
+              //     },
+              'uidB': e.uidB,
+              // 'b': /*serializeData == null ? e.b.data : */ /*serializeData(e.a.data)*/
+              //     {
+              //       'data': serializeData == null
+              //           ? e.b.data
+              //           : serializeData(e.b.data),
+              //       'position': {'x': e.b.position.x, 'y': e.b.position.y},
+              //     },
+              //
               // 'b': serializeData == null ? e.b.data : serializeData(e.b.data),
               'edgeExtra': e.edgeExtra.toJson(),
             },
           )
           .toList(),
-      'groups': [negatedGroup].map((e) => e!.toJson()).toList(),
+      'groups': [negatedGroup].map((e) => e.toJson()).toList(),
     });
   }
 

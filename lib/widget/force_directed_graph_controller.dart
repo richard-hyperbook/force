@@ -139,7 +139,7 @@ class ForceDirectedGraphController extends ChangeNotifier {
   void deleteNode(Node node) {
     _graph.nodes.remove(node);
     _graph.edges.removeWhere(
-      (element) => element.a == node || element.b == node,
+      (element) => element.uidA == node.data.uid || element.uidB == node.data.uid,
     );
     saveSystem(); notifyListeners();
   }
@@ -166,7 +166,7 @@ class ForceDirectedGraphController extends ChangeNotifier {
     final nodeB = _graph.nodes.firstWhereOrNull((element) => element.data == b);
     if (nodeA != null && nodeB != null) {
       final edge = _graph.edges.firstWhereOrNull(
-        (element) => element.a == nodeA && element.b == nodeB,
+        (element) => element.uidA == nodeA.data.uid && element.uidB == nodeB.data.uid,
       );
       if (edge != null) {
         deleteEdge(edge);

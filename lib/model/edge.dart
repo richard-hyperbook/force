@@ -36,20 +36,41 @@ class EdgeExtra {
 }
 
 class Edge {
-  final Node a;
-  final Node b;
+  // final Node a;
+  // final Node b;
+  int uidA;
+  int uidB;
   final EdgeExtra edgeExtra;
 
-  Edge(this.a, this.b, this.edgeExtra) {
-    if (a == b) {
+  Edge(this.uidA, this.uidB, this.edgeExtra) {
+    if (uidA == uidB) {
       throw Exception("Cannot create edge between the same node");
     }
   }
 
-  double get distance => a.position.distanceTo(b.position);
+  Node? getNodeFromUid(int? uid) {
+    for (int i = 0; i < forceController.graph.nodes.length; i++) {
+      if (uid == forceController.graph.nodes[i].data.uid) {
+        return forceController.graph.nodes[i];
+      }
+    }
+    return null;
+  }
+
+  double get distance {
+    Node? nodeA = getNodeFromUid(uidA);
+    Vector2 positionA = nodeA!.position;
+    Node? nodeB = getNodeFromUid(uidB);
+    Vector2 positionB = nodeB!.position;
+    return  positionA.distanceTo(positionB);
+  }
 
   double get angle {
-    final actualAngle = (a.position - b.position).angleToSigned(Vector2(0, -1));
+    Node? nodeA = getNodeFromUid(uidA);
+    Vector2 positionA = nodeA!.position;
+    Node? nodeB = getNodeFromUid(uidB);
+    Vector2 positionB = nodeB!.position;
+    final actualAngle = (positionA - positionB).angleToSigned(Vector2(0, -1));
     if (actualAngle >= 0 && actualAngle <= pi) {
       return actualAngle - pi / 2;
     } else {
@@ -58,7 +79,11 @@ class Edge {
   }
 
   double get rawAngle {
-    return (a.position - b.position).angleToSigned(Vector2(1, 0));
+    Node? nodeA = getNodeFromUid(uidA);
+    Vector2 positionA = nodeA!.position;
+    Node? nodeB = getNodeFromUid(uidB);
+    Vector2 positionB = nodeB!.position;
+    return (positionA - positionB).angleToSigned(Vector2(1, 0));
   }
 
   /// Hooke's law calculates the elastic force
@@ -70,35 +95,52 @@ class Edge {
 
   /// Calculate the elastic force direction of node A
   Vector2 calculateAttractionForceDirectionA() {
-    return (b.position - a.position).normalized();
+    Node? nodeA = getNodeFromUid(uidA);
+    Vector2 positionA = nodeA!.position;
+    Node? nodeB = getNodeFromUid(uidB);
+    Vector2 positionB = nodeB!.position;
+    return (positionB - positionA).normalized();
   }
 
   /// Calculate the elastic force direction of node B
   Vector2 calculateAttractionForceDirectionB() {
-    return (a.position - b.position).normalized();
+    Node? nodeA = getNodeFromUid(uidA);
+    Vector2 positionA = nodeA!.position;
+    Node? nodeB = getNodeFromUid(uidB);
+    Vector2 positionB = nodeB!.position;
+    return (positionA - positionB).normalized();
   }
 
   @override
   String toString() {
-    return "Edge{a: ${a.data}, b: ${b.data}, distance: $distance, angle: $angle}";
+    Node? nodeA = getNodeFromUid(uidA);
+    Vector2 positionA = nodeA!.position;
+    Node? nodeB = getNodeFromUid(uidB);
+    Vector2 positionB = nodeB!.position;
+    return "Edge{a: ${uidA}, b: ${uidB}, distance: $distance, angle: $angle}";
   }
 
   @override
   bool operator ==(Object other) {
     if (other is Edge) {
-      return (a == other.a && b == other.b) || (a == other.b && b == other.a);
+      return (uidA == other.uidA && uidB == other.uidB) || (uidA == other.uidB && uidB == other.uidA);
     }
     return false;
   }
 
   @override
-  int get hashCode => a.hashCode ^ b.hashCode;
+  int get hashCode {
+    Node? nodeA = getNodeFromUid(uidA);
+    Node? nodeB = getNodeFromUid(uidB);
+    return nodeA.hashCode ^ nodeB.hashCode;}
 }
 
 Edge cloneEdge(Edge e){
   EdgeExtra eex = EdgeExtra(/*isActiveParam: e.edgeExtra.isActive,*/ labelParam: e.edgeExtra.label);
-  Node a = cloneNode(e.a);
-  Node b = cloneNode(e.b);
-  Edge ee = Edge(a, b, eex);
+  Node? nodeA = getNodeFromUid(e.uidA);
+  Node? nodeB = getNodeFromUid(e.uidB);
+  Node a = cloneNode(nodeA!);
+  Node b = cloneNode(nodeB!);
+  Edge ee = Edge(a.data.uid!, b.data.uid!, eex);
   return ee;
 }
