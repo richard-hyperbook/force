@@ -14,7 +14,7 @@ import 'dart:convert';
 import 'package:function_tree/function_tree.dart';
 import 'package:expressions/expressions.dart';
 
-const buildNumber = 27;
+const buildNumber = 28;
 const double arrowHeight = 5;
 const double arrowWidth = 15;
 const double lineWidth = 2;
@@ -181,6 +181,7 @@ class NodeContents {
   bool? isEndNode;
   bool? isHighlight;
   bool? isDataEntry;
+  String? defaultLabel;
 
   //TextEditingController? textEditingController = TextEditingController(
   // text: '',
@@ -196,6 +197,7 @@ class NodeContents {
     this.isEndNode,
     this.isHighlight,
     required this.isDataEntry,
+    this.defaultLabel,
   });
 
   Map<String, dynamic> toJson() {
@@ -210,6 +212,7 @@ class NodeContents {
       'isEndNode': isEndNode,
       'isHighlight': isHighlight,
       'isDataEntry': isDataEntry,
+      'defaultLabel': defaultLabel,
     };
     //1//print('(FF750)${this.uid}....${this.kind},,,,${m}');
     return m;
@@ -240,6 +243,7 @@ class NodeContents {
     isEndNode: json["isEndNode"] as bool,
     isHighlight: json['isHighlight'] as bool,
     isDataEntry: json['isDataEntry'] as bool,
+      defaultLabel: json['defaultLabel'] as String,
   );
 
   /*LinkItem.fromJson(Map<String, dynamic> json)
@@ -265,6 +269,7 @@ class NodeContents {
       ), //json['dateTimeResult'] as DateTime,
       stringResult: json['stringResul'] as String,
       isDataEntry: json['isDataEntry'] as bool,
+        defaultLabel: json['defaultLabel'] as String,
     );
   }
 }
@@ -291,6 +296,7 @@ NodeContents deserializeNodeContents(dynamic d) {
     isEndNode: nd['isEndNode'],
     isHighlight: nd['isHighlight'],
     isDataEntry: nd['isDataEntry'],
+      defaultLabel: nd['defaultLabel'],
   );
 }
 
@@ -439,23 +445,20 @@ List<EdgeExtra> _edgeExtras = [];
 void dumpGraph() {
   print('1');
   for (var node in forceController.graph.nodes) {
-    // print(
-    //'(FFDN)--x>${node.position.x}--y>${node.position.y}>>>>${node.data.uid}<<<<${node.data.input}££££${node.data.kind};;;;${node.data.doubleResult}::::${node.data.dateTimeResult}@@@@${node.data.stringResult}}',
-    // '(FFDN)${node.data.uid}<<<<${node.data.input}££££${node.data.kind};;;;${node.data.doubleResult}::::${node.data.dateTimeResult}@@@@${node.data.stringResult}}',
-    // );
+    print(
+    // '(FFDN)--x>${node.position.x}--y>${node.position.y}>>>>${node.data.uid}<<<<${node.data.input}££££${node.data.kind};;;;${node.data.doubleResult}::::${node.data.dateTimeResult}@@@@${node.data.stringResult}}',
+    '(FFDN)${node.data.uid}<<<<${node.data.input}££££${node.data.kind};;;;${node.data.doubleResult}::::${node.data.dateTimeResult}@@@@${node.data.stringResult}}',
+    );
   }
   for (var edge in forceController.graph.edges) {
-    // print(
-    //    '(FFDE)${edge.a.data.uid}${edge.a.data.kind}....${edge.b.data.uid}${edge.b.data.kind},,,,${edge.edgeExtra.label}',
-    //  );
-    // print(
-    // '(FFDF)${edge.a.data.uid},,,,${edge.b.data.uid}----${edge.edgeExtra.label}',
-    // );
+    print(
+       '(FFDE)${edge.uidA}!!!!${edge.uidB}....${edge.edgeExtra.label}'
+    );
   }
   for (int i = 0; i < forceController.graph.groups.length; i++) {
-    // print(
-    //   '(FFDG)${_controller.graph.groups[i].name}....${_controller.graph.groups[i].nodeUids},,,,${_controller.graph.groups[i].isVisible}||||${_controller.graph.groups[i].groupNodeUid}::::${_controller.graph.groups[i].isCollapsed}}',
-    // );
+    print(
+      '(FFDF)${forceController.graph.groups[i].name}....${forceController.graph.groups[i].nodeUids},,,,${forceController.graph.groups[i].isVisible}||||${forceController.graph.groups[i].groupNodeUid}::::${forceController.graph.groups[i].isCollapsed}}',
+    );
   }
 }
 
@@ -504,6 +507,7 @@ String? getEdgeLabel({int? uidA, int? uidB}) {
 
 void setEdgeLabel({int? uidA, int? uidB, String? label}) {
   int? i = getEdgeIntegerFromNodeUids(uidA: uidA, uidB: uidB);
+  print('(UU30)${uidA}....${uidB}++++${i}');
   if (i == null) return;
   if ((forceController.graph.edges[i].edgeExtra.label == null) ||
       (forceController.graph.edges[i].edgeExtra.label == '')) {
@@ -541,8 +545,10 @@ void deleteEdgeByData({
 
 //TODO
 void moveEdge({int? oldUidA, int? oldUidB, int? newUidA, int? newUidB}) {
-  int edgeIndex = getEdgeIntegerFromNodeUids(uidA: oldUidA, uidB: oldUidB)!;
-  // _controller.graph.edges[edgeIndex].a.
+  int? edgeIndex = getEdgeIntegerFromNodeUids(uidA: oldUidA, uidB: oldUidB)!;
+  if (edgeIndex == null) return;
+  forceController.graph.edges[edgeIndex].uidA = newUidA!;
+  forceController.graph.edges[edgeIndex].uidB = newUidB!;
 }
 
 int _uidMaster = 1;
@@ -739,6 +745,15 @@ class _MyHomePageState extends State<MyHomePage> {
     for (int i = 0; i < forceController.graph.nodes.length; i++) {
       if (forceController.graph.nodes[i].data.uid == uid) {
         forceController.graph.nodes[i].data.isHighlight = value;
+        break;
+      }
+    }
+  }
+
+  void setControllerDefaultLabel({int? uid, String? value}) {
+    for (int i = 0; i < forceController.graph.nodes.length; i++) {
+      if (forceController.graph.nodes[i].data.uid == uid) {
+        forceController.graph.nodes[i].data.defaultLabel = value;
         break;
       }
     }
@@ -1113,8 +1128,11 @@ class _MyHomePageState extends State<MyHomePage> {
       builder: (BuildContext context) {
         return StatefulBuilder(
           builder: (context, setStateMain) {
-            TextEditingController textEditingController = TextEditingController(
+            TextEditingController nodeDataEntryEditingController = TextEditingController(
               text: data.input,
+            );
+            TextEditingController defaultLabelEditingController = TextEditingController(
+              text: data.defaultLabel,
             );
 
             return AlertDialog(
@@ -1123,7 +1141,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   TextField(
-                    controller: textEditingController,
+                    controller: nodeDataEntryEditingController,
                     onChanged: (value) {
                       //1//print('(FF12)');
                     },
@@ -1135,7 +1153,7 @@ class _MyHomePageState extends State<MyHomePage> {
                         child: const Text('Enter'),
                         onPressed: () {
                           forceController.pushSystem();
-                          String value = textEditingController!.text;
+                          String value = nodeDataEntryEditingController!.text;
                           setState(() {
                             if (data.kind != kg) {
                               setControllerInput(uid: data.uid, value: value);
@@ -1372,7 +1390,7 @@ class _MyHomePageState extends State<MyHomePage> {
                           double rootNodeX = getNodePosition(data.uid)!.x;
                           double rootNodeY = getNodePosition(data.uid)!.y;
                           int? replicationCount =
-                              int.tryParse(textEditingController!.text) ?? 1;
+                              int.tryParse(nodeDataEntryEditingController!.text) ?? 1;
                           for (int i = 0; i < replicationCount; i++) {
                             NodeContents nextNodeContents = NodeContents(
                               uid: _uidMaster,
@@ -1405,6 +1423,31 @@ class _MyHomePageState extends State<MyHomePage> {
                       ),
                     ],
                   ),
+                  Row(
+                    children: [
+                      SizedBox(
+                  width: 200,
+                        child: TextField(
+                          controller: defaultLabelEditingController,
+                          onChanged: (value) {
+                            //1//print('(FF12)');
+                          },
+                        ),
+                      ),
+                      ElevatedButton(
+                        child: const Text('Enter default label'),
+                        onPressed: () {
+                          String value = defaultLabelEditingController.text;
+                          setState(() {
+                            setControllerDefaultLabel( uid: data.uid!,
+                              value: value);
+                          });
+                          forceController.pushSystem();
+                          Navigator.of(context).pop();
+                        },
+                      ),
+                    ]
+                  )
                 ],
               ),
             );
@@ -1640,7 +1683,10 @@ class _MyHomePageState extends State<MyHomePage> {
                             borderRadius: BorderRadius.circular(
                               (data.isDataEntry ?? false) ? 10 : 1,
                             ),
-                            border: Border.all(color: color, width: 1),
+                            border: Border.all(
+                              color: color,
+                              width: data.kind == kg ? 3 : 1,
+                            ),
                           ),
                           alignment: Alignment.center,
                           child: _scale > 0.5
@@ -1767,6 +1813,7 @@ class _MyHomePageState extends State<MyHomePage> {
                             if (b.kind == kg) {
                               Group? groupOfThisNode = groupOfNode(b.uid);
                               if (groupOfThisNode != null) {
+                                bool found = false;
                                 for (
                                   int i = 0;
                                   i < groupOfThisNode.nodeUids!.length;
@@ -1774,23 +1821,53 @@ class _MyHomePageState extends State<MyHomePage> {
                                 ) {
                                   int targetUid = groupOfThisNode.nodeUids![i];
                                   Node? node = getNodeFromUid(targetUid);
-                                  if (node!.data.input!.contains(newLabel)) {
+                                  print(
+                                    '(UU20)${i}...${newLabel};;${groupOfThisNode.nodeUids},,,,${targetUid}++++${node}----${node!.data}&&&&${node!.data.input}',
+                                  );
+                                  if (node.data.input != null)
+                                    print(
+                                      '(UU21)${node.data.input!.contains(newLabel)}',
+                                    );
+                                  if ((node != null) &&
+                                      (node.data.input != null) &&
+                                      (node.data.input!.contains(newLabel))) {
+                                    print(
+                                      '(UU22)${a.uid}....${targetUid},,,,${newLabel}',
+                                    );
+                                    moveEdge(
+                                      oldUidA: a.uid,
+                                      oldUidB: b.uid,
+                                      newUidA: a.uid,
+                                      newUidB: targetUid,
+                                    );
                                     setEdgeLabel(
                                       uidA: a.uid,
                                       uidB: targetUid,
                                       label: newLabel,
                                     );
-                                    break;
+                                    deleteEdgeByUid(uidA: a.uid, uidB: b.uid);
+                                    found = true;
                                   }
+                                }
+                                if (!found) {
                                   toastification.show(
                                     context: context,
                                     title: Text(
-                                      'No node in group uses label: ${newLabel}',
+                                      'No node in group uses label:${newLabel}',
                                     ),
                                   );
                                 }
+                              } else {
+                                /* setEdgeLabel(
+                                  uidA: a.uid,
+                                  uidB: b.uid,
+                                  label: newLabel,
+                                );*/
                               }
                             } else {
+                              print(
+                                '(UU40)${a.uid}....${b.uid},,,,${newLabel}',
+                              );
                               setEdgeLabel(
                                 uidA: a.uid,
                                 uidB: b.uid,
@@ -1798,6 +1875,7 @@ class _MyHomePageState extends State<MyHomePage> {
                               );
                             }
                           });
+
                           forceController.pushSystem();
                           Navigator.of(context).pop();
                         },
@@ -3025,43 +3103,43 @@ class _MyHomePageState extends State<MyHomePage> {
                                     forceController.graph.nodes.clear();
                                     forceController.graph.edges.clear();
                                     _uidMaster = 0;
-                                    print(
-                                      '(FF350)${chosenDocument!.data['json']}',
+
+                                    forceController
+                                        .graph = ForceDirectedGraph.fromJson(
+                                      chosenDocument!.data['json'],
+                                      deserializeData3:
+                                          deserializeNodeContents, //as NodeDataDeserializer<NodeContents>,
                                     );
-                                    setState(() {
-                                      forceController
-                                          .graph = ForceDirectedGraph.fromJson(
-                                        chosenDocument!.data['json'],
-                                        deserializeData3:
-                                            deserializeNodeContents, //as NodeDataDeserializer<NodeContents>,
-                                      );
-                                      int maxUid = 0;
-                                      for (
-                                        int i = 0;
-                                        i < forceController.graph.nodes.length;
-                                        i++
-                                      ) {
-                                        if (forceController
-                                                .graph
-                                                .nodes[i]
-                                                .data
-                                                .uid! >
-                                            maxUid) {
-                                          maxUid = forceController
+                                    print(
+                                      '(UU2)${forceController.graph.nodes.length}',
+                                    );
+                                    int maxUid = 0;
+                                    for (
+                                      int i = 0;
+                                      i < forceController.graph.nodes.length;
+                                      i++
+                                    ) {
+                                      if (forceController
                                               .graph
                                               .nodes[i]
                                               .data
-                                              .uid!;
-                                        }
+                                              .uid! >
+                                          maxUid) {
+                                        maxUid = forceController
+                                            .graph
+                                            .nodes[i]
+                                            .data
+                                            .uid!;
                                       }
-                                      _uidMaster = maxUid + 1;
+                                    }
+                                    _uidMaster = maxUid + 1;
 
-                                      loadGroupsFromJson(
-                                        chosenDocument!.data['json'],
-                                      );
-
-                                      Navigator.of(context).pop();
-                                    });
+                                    loadGroupsFromJson(
+                                      chosenDocument!.data['json'],
+                                    );
+                                    setState(() {});
+                                    Navigator.of(context).pop();
+                                    // });
                                   },
                                   child: Text('Confirm'),
                                 ),

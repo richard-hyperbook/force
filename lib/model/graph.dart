@@ -106,25 +106,27 @@ class ForceDirectedGraph {
     for (final nodeData in decodedJson['nodes']) {
       Node node = nodeFromMap(nodeData, deserializeData3);
       nodes.add(node);
-      // //print('(FF1003A)${node}....${node.data!.uid},,,,${node.data.kind}----${node.data.doubleResult}');
+      print('(FF1003A)${forceController.graph.nodes.length}%%%%${nodes.length}++++${node}....${node.data.uid},,,,${node.data.kind}----${node.data.doubleResult}');
       // print(
       //   '(FF1003B)${nodes.length}<<<<${node}....${(node.data as NodeContents).uid},,,,${node.position}',
       // );
     }
     //The argument type 'NodeDataDeserializer<T>?' can't be assigned to the parameter type 'NodeDataDeserializer<Node<dynamic>>?'.
     for (final edgeData in decodedJson['edges']) {
-      Node nodeAFromMap = nodeFromMap(edgeData['a'], deserializeData3);
-      Node nodeBFromMap = nodeFromMap(edgeData['b'], deserializeData3);
+      // Node nodeAFromMap = nodeFromMap(edgeData['a'], deserializeData3);
+      // Node nodeBFromMap = nodeFromMap(edgeData['b'], deserializeData3);
+      int uidA = edgeData['uidA'];
+      int uidB = edgeData['uidB'];
       EdgeExtra ee = EdgeExtra(
         isActiveParam: edgeData['edgeExtra']['isActive'],
         labelParam: edgeData['edgeExtra']['label'],
       );
-      //print('(FF1004)${edgeData}>>>>${deserializeData3.runtimeType}????${ee}');
-      Node nodeA = getNodeFromUidLocal(nodeAFromMap.data.uid)!;
-      Node nodeB = getNodeFromUidLocal(nodeBFromMap.data.uid)!;
-      Edge edge = Edge(nodeA.data.uid!, nodeB.data.uid!, ee);
+      print('(FF1004)${edgeData}>>>>${uidA}????${uidB}----${ee}');
+      // Node nodeA = getNodeFromUidLocal(uidA)!;
+      // Node nodeB = getNodeFromUidLocal(uidB)!;
+      Edge edge = Edge(uidA, uidB, ee);
       edges.add(edge);
-      //print('(FF1005)${nodeA}....${nodeB},,,,${edge}');
+      //print('(FF1005)${edge}');
     }
     if (decodedJson.keys.contains('groups')) {
       for (final groupData in decodedJson['groups']) {

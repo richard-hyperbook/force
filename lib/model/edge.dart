@@ -114,6 +114,7 @@ class Edge {
   @override
   String toString() {
     Node? nodeA = getNodeFromUid(uidA);
+    print('(UU1)${uidA}....${nodeA},,,,${forceController.graph.nodes.length}');
     Vector2 positionA = nodeA!.position;
     Node? nodeB = getNodeFromUid(uidB);
     Vector2 positionB = nodeB!.position;
