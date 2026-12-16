@@ -457,8 +457,9 @@ class ForceDirectedGraphRenderObject extends RenderBox
           '(FH1)${node.data.uid}....${moveOffset},,,,${finalOffset}++++${center.dx}****${center.dy}',
         );
         context.paintChild(child, finalOffset);
-
+        print('(FH1B)');
         final childOffset = moveOffset + center - offset - childCenter;
+        print('(FH1B)');
 
         parentData.transform
           ..setIdentity()
@@ -466,6 +467,8 @@ class ForceDirectedGraphRenderObject extends RenderBox
           ..scale(_scale, _scale)
           ..translate(-center.dx, -center.dy)
           ..translate(childOffset.dx, childOffset.dy);
+        print('(FH1C)');
+
       } else if (parentData.edge != null) {
         // paint edge
         final edge = parentData.edge!;
@@ -477,6 +480,8 @@ class ForceDirectedGraphRenderObject extends RenderBox
         print(
           '(FH2)${edge.uidA}>>>>${edge.uidB}....${moveOffset},,,,${finalOffset}++++${center.dx}****${center.dy}',
         );
+        print('(FH1D)');
+
         final angle = edgeAlwaysUp ? edge.angle : edge.rawAngle;
         context.canvas
           ..translate(moveOffset.dx, moveOffset.dy)
@@ -484,7 +489,7 @@ class ForceDirectedGraphRenderObject extends RenderBox
           ..translate(-moveOffset.dx, -moveOffset.dy);
         context.paintChild(child, finalOffset);
        //  context.paintChild(ChildType(), offset)
-        //print('(FFE50)${child.runtimeType}....${child}');
+        print('(FFE50)${child.runtimeType}....${child}');
 
         final childOffset = moveOffset + center - offset - childCenter;
 
@@ -499,17 +504,21 @@ class ForceDirectedGraphRenderObject extends RenderBox
           )
           ..rotateZ(angle)
           ..translate(-childCenter.dx, -childCenter.dy);
+        print('(FH1E)');
         // print(
         //   '(FF3010)${edge.a.data.uid}....${edge.b.data.uid},,,,${edgeCenter}====${angle}',
         // );
       } else {
         throw Exception('Unknown child'); // coverage:ignore-line
       }
-
+      print('(FH1P)');
       context.canvas.restore();
+      print('(FH1Q)');
       child = parentData.nextSibling;
+      print('(FH1R)');
     }
     context.canvas.restore();
+    print('(FH1S)');
   }
 
   // hit logic ================================================================

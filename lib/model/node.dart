@@ -157,6 +157,7 @@ Node cloneNode(Node n) {
     isStartNode: n.data.isStartNode,
     isEndNode: n.data.isEndNode,
     isHighlight: n.data.isHighlight,
+    defaultLabel: n.data.defaultLabel,
   );
   Vector2 v = Vector2(n.position.x, n.position.y);
   Node nn = Node(d, v);

@@ -44,7 +44,7 @@ class Edge {
 
   Edge(this.uidA, this.uidB, this.edgeExtra) {
     if (uidA == uidB) {
-      throw Exception("Cannot create edge between the same node");
+      throw Exception("Cannot create edge between the same node $uidA $uidB");
     }
   }
 
