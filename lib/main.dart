@@ -14,7 +14,7 @@ import 'dart:convert';
 import 'package:function_tree/function_tree.dart';
 import 'package:expressions/expressions.dart';
 
-const buildNumber = 29;
+const buildNumber = 30;
 const double arrowHeight = 5;
 const double arrowWidth = 15;
 const double lineWidth = 2;
@@ -399,6 +399,8 @@ void loadGroupsFromJson(String json) {
 }
 
 Group? getGroupFromNodeUid(int? nodeUid) {
+  print('(UU110)${nodeUid}');
+  dumpGraph();
   if (nodeUid == null) return null;
   for (int i = 0; i < forceController.graph.groups.length; i++) {
     if (nodeUid == forceController.graph.groups[i].groupNodeUid) {
@@ -560,7 +562,7 @@ void moveEdge({int? oldUidA, int? oldUidB, int? newUidA, int? newUidB}) {
   forceController.graph.edges[edgeIndex].uidB = newUidB!;
 }
 
-int _uidMaster = 1;
+int uidMaster = 1;
 int labelMaster = 1;
 
 class MyHomePage extends StatefulWidget {
@@ -597,7 +599,7 @@ class _MyHomePageState extends State<MyHomePage> {
     super.initState();
     initAppwrite();
 
-    _uidMaster = 1;
+    uidMaster = 1;
     labelMaster = 1;
     forceController =
         ForceDirectedGraphController(
@@ -607,8 +609,8 @@ class _MyHomePageState extends State<MyHomePage> {
             maxDepth: 20,
             n: 4,
             generator: () {
-              int uid = _uidMaster;
-              _uidMaster++;
+              int uid = uidMaster;
+              uidMaster++;
               return NodeContents(
                 kind: kd,
                 uid: uid,
@@ -701,14 +703,14 @@ class _MyHomePageState extends State<MyHomePage> {
         }
       }
 
-      _uidMaster = maxUid + 1;
+      uidMaster = maxUid + 1;
 
       loadGroupsFromJson(topGraphJson);
       // if (_controller.graphStack.length > 0) {
       //   _controller.graphStack.removeLast();
       // }
       print(
-        '(UN2pop)${forceController.stackIndex};;;;${forceController.graphStack.length}::::${_uidMaster}....${forceController.graphStack.length}',
+        '(UN2pop)${forceController.stackIndex};;;;${forceController.graphStack.length}::::${uidMaster}....${forceController.graphStack.length}',
       );
     });
   }
@@ -1220,13 +1222,13 @@ class _MyHomePageState extends State<MyHomePage> {
                               nodeA: data,
                               nodeB: NodeContents(
                                 kind: kd,
-                                uid: _uidMaster,
+                                uid: uidMaster,
                                 input: data.defaultLabel,
                                 isDataEntry: false,
                                 defaultLabel: null,
                               ),
                             );
-                            _uidMaster++;
+                            uidMaster++;
                           });
                           // _nodes.clear();
                           // _edges.clear();
@@ -1407,7 +1409,7 @@ class _MyHomePageState extends State<MyHomePage> {
                               1;
                           for (int i = 0; i < replicationCount; i++) {
                             NodeContents nextNodeContents = NodeContents(
-                              uid: _uidMaster,
+                              uid: uidMaster,
                               kind: currentNodeContents.kind,
                               isDataEntry: false,
                               defaultLabel: null,
@@ -1429,7 +1431,7 @@ class _MyHomePageState extends State<MyHomePage> {
                               uid: nextNodeContents.uid,
                               value: currentNodeContents.input,
                             );
-                            _uidMaster++;
+                            uidMaster++;
                             currentNodeContents = nextNodeContents;
                           }
                           forceController.pushSystem();
@@ -2441,6 +2443,95 @@ class _MyHomePageState extends State<MyHomePage> {
     Navigator.of(context).pop();
   }
 
+  Future<void> saveGroup() async {
+    Group groupClass = cloneGroup(
+      forceController.graph.groups[getGroupIndexFromGroupName(
+        chosenGroup.name,
+      )!],
+    );
+    String groupClassName = (chosenGroup.name)!.toUpperCase();
+    groupClass.name = groupClassName;
+    groupClass.isVisible = false;
+    forceController.graph.groups.add(groupClass);
+    //await saveSpeadsheet();
+    /*  String json = forceController.groupToJson(groupName: chosenGroup.name!);
+    print('(FH99)${chosenGroup.name}....${json}');
+    models.DocumentList docList = await databases!.listDocuments(
+      databaseId: kDatabaseID,
+      collectionId: kGroups,
+      queries: [Query.equal(kColumnFilename, groupClassName)],
+    );
+    if (docList.total < 1) {
+      var result = await databases!.createDocument(
+        databaseId: kDatabaseID,
+        collectionId: kGroups,
+        documentId: ID.unique(),
+        data: {
+          "filename": groupClassName,
+          "json": json,
+          "buildNumber": buildNumber,
+        },
+      );
+    } else {
+      var result = await databases!.updateDocument(
+        databaseId: kDatabaseID,
+        collectionId: kGroups,
+        documentId: docList.documents.first.$id,
+        data: {
+          "filename": groupClassName,
+          "json": json,
+          "buildNumber": buildNumber,
+        },
+      );
+    }*/
+  }
+
+  Node cloneNodeFromUid({int? uid, int? newUid}) {
+    Node n = getNodeFromUid(uid)!;
+    NodeContents d = NodeContents(
+      uid: newUid,
+      kind: n.data.kind,
+      isDataEntry: n.data.isDataEntry,
+      input: n.data.input,
+      isStartNode: n.data.isStartNode,
+      isEndNode: n.data.isEndNode,
+      isHighlight: n.data.isHighlight,
+      defaultLabel: n.data.defaultLabel,
+    );
+    vector.Vector2 v = vector.Vector2(n.position.x + 10, n.position.y + 10);
+    Node nn = Node(d, v);
+    return nn;
+  }
+
+
+  Group createGroupFromGroup(Group g) {
+    List<int> uidList = [];
+    List<int> newUidList = [];
+    if (g.nodeUids != null) {
+      uidList = List<int>.from(g.nodeUids!);
+    }
+    int? nextInstanceNumber = getNextGroupInstanceNumber(groupName: g.name!);
+    int groupIndex = getGroupIndexFromGroupName(g.name)!;
+    forceController.graph.groups[groupIndex].groupInstanceNumber = nextInstanceNumber;
+    for (int i = 0; i < uidList.length; i++){
+      Node? clonedNode = cloneNodeFromUid(uid: uidList[i], newUid: uidMaster);
+      forceController.graph.nodes.add(clonedNode);
+      newUidList.add(uidMaster);
+      uidMaster++;
+    }
+    Group gg = Group(
+      name: g.name,
+      nodeUids: newUidList,
+      isVisible: g.isVisible,
+      groupNodeUid: g.groupNodeUid,
+      // incomingLabels: g.incomingLabels,
+      // outgoingLabels: g.outgoingLabels,
+      groupInstanceNumber: nextInstanceNumber,
+    );
+    return gg;
+  }
+
+
   void showGroupsDialog() {
     // bool? chosenGroupIsVisible;
     const String kCreateGroupButtonCaption = 'Create group';
@@ -2721,41 +2812,7 @@ class _MyHomePageState extends State<MyHomePage> {
                   ElevatedButton(
                     onPressed: () async {
                       print('(FH99)');
-                      String json = forceController.groupToJson(
-                        groupName: chosenGroup.name!,
-                      );
-                      print('(FH99)${json}');
-                      models.DocumentList docList = await databases!
-                          .listDocuments(
-                            databaseId: kDatabaseID,
-                            collectionId: kGroups,
-                            queries: [
-                              Query.equal(kColumnFilename, chosenGroup.name),
-                            ],
-                          );
-                      if (docList.total < 1) {
-                        var result = await databases!.createDocument(
-                          databaseId: kDatabaseID,
-                          collectionId: kGroups,
-                          documentId: ID.unique(),
-                          data: {
-                            "filename": chosenGroup.name,
-                            "json": json,
-                            "buildNumber": buildNumber,
-                          },
-                        );
-                      } else {
-                        var result = await databases!.updateDocument(
-                          databaseId: kDatabaseID,
-                          collectionId: kGroups,
-                          documentId: docList.documents.first.$id,
-                          data: {
-                            "filename": chosenGroup.name,
-                            "json": json,
-                            "buildNumber": buildNumber,
-                          },
-                        );
-                      }
+                      await saveGroup();
 
                       Navigator.of(context).pop();
                     },
@@ -2896,83 +2953,129 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   void showLoadGroupDialog() async {
-    models.DocumentList result = await databases!.listDocuments(
-      databaseId: kDatabaseID,
-      collectionId: kGroups,
-    );
-    print('(FR1)${result.total}');
-    print('(FR2)${result.documents.first}');
-    print('(FR3)${result.documents.first.data}');
+    Group? chosenGroup;
+    int noOfGroups = forceController.graph.groups.length;
+    if (noOfGroups > 0) {
+      chosenGroup = forceController.graph.groups.first;
+      showDialog<double>(
+        context: context,
+        builder: (BuildContext context) {
+          return StatefulBuilder(
+            builder: (context, setStateMain) {
+              return AlertDialog(
+                title: Text('Load group'),
+                content: Column(
+                  children: [
+                    DropdownButton<Group>(
+                      //  key: ValueKey(widget),
+                      value: forceController.graph.groups[0],
+                      hint: const Text('Please select group'),
+                      items: forceController.graph.groups
+                          .map<DropdownMenuItem<Group>>((Group item) {
+                            return DropdownMenuItem<Group>(
+                              value: item,
+                              child: Text((item.name) ?? '?'),
+                            );
+                          })
+                          .toList(),
+                      elevation: 2,
+                      onChanged: (value) {
+                        setState(() {
+                          chosenGroup = value;
+                        });
+                        setStateMain(() {});
+                        if (chosenGroup == null) {
+                          debugPrint('(FH352A)');
+                        } else {
+                          debugPrint(
+                            '(FH352B)${chosenGroup!.name}....${uidMaster}',
+                          );
+                        }
+                      },
+                      isExpanded: true,
+                      focusColor: Colors.transparent,
+                    ),
+                    ElevatedButton(
+                      child: const Text('Load'),
+                      onPressed: () async {
+                        print('(UU90)${chosenGroup!.name}');
+                        Group clonedGroup = createGroupFromGroup(chosenGroup!);
+                        clonedGroup.name = chosenGroup!.name! + '_';
+                        Node groupNode = Node(
+                          NodeContents(
+                            uid: uidMaster,
+                            kind: kg,
+                            isDataEntry: false,
+                            isStartNode: false,
+                            isEndNode: false,
+                            isHighlight: false,
+                            defaultLabel: null,
+                          ),
+                        );
+                        forceController.graph.nodes.add(groupNode);
+                        addNodeToGroup(groupName: clonedGroup.name, nodeUid: uidMaster);
+                        uidMaster++;
+                        // String json = chosenGroupDocument!.data['json'];
+                        // _uidMaster = forceController.graph.addToGraphfromJson(
+                        //   json,
+                        //   deserializeData3: deserializeNodeContents,
+                        //   uidMaster: _uidMaster,
+                        // );
 
-    models.Document? chosenGroupDocument = result.documents[0];
-    showDialog<double>(
-      context: context,
-      builder: (BuildContext context) {
-        return StatefulBuilder(
-          builder: (context, setStateMain) {
-            return AlertDialog(
-              title: Text('Load group'),
-              content: Column(
-                children: [
-                  (result.total < 1)
-                      ? Text('No groups')
-                      : DropdownButton<models.Document>(
-                          //  key: ValueKey(widget),
-                          value: result.documents[0],
-                          hint: const Text('Please select group'),
-                          items: result.documents
-                              .map<DropdownMenuItem<models.Document>>((
-                                models.Document item,
-                              ) {
-                                return DropdownMenuItem<models.Document>(
-                                  value: item,
-                                  child: Text((item.data['filename']) ?? '?'),
-                                );
-                              })
-                              .toList(),
-                          elevation: 2,
-                          onChanged: (value) {
-                            setState(() {
-                              chosenGroupDocument = value;
-                            });
-                            setStateMain(() {});
-                            if (chosenGroupDocument == null) {
-                              debugPrint('(FH352A)');
-                            } else {
-                              debugPrint(
-                                '(FH352B)${chosenGroupDocument!.data}....${_uidMaster}',
-                              );
-                            }
-                          },
-                          isExpanded: true,
-                          focusColor: Colors.transparent,
-                        ),
-                  ElevatedButton(
-                    child: const Text('Load'),
-                    onPressed: () async {
-                      String json = chosenGroupDocument!.data['json'];
-                      _uidMaster = forceController.graph.addToGraphfromJson(
-                        json,
-                        deserializeData3: deserializeNodeContents,
-                        uidMaster: _uidMaster,
-                      );
-                      forceController.pushSystem();
-                      Navigator.pop(context);
-                      // _uidMaster = _controller.graph.addGroupToGraph(
-                      //   json,
-                      //   deserializeData3: deserializeNodeContents,
-                      //   uidMaster: _uidMaster,
-                      // );
-                      //   for (bool node in decodedRawJson['nodes']){
-                    },
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
+                        // print('(UU91)${chosenGroup}');
+                        // print("(UU92)${chosenGroup!.name}");
+                        // String groupClassName =
+                        //     chosenGroupDocument!.data['filename'];
+                        // Group? loadedGroup = getGroupFromGroupName(
+                        //   groupClassName,
+                        // );
+                        // int loadedGroupInstanceNumber =
+                        //     loadedGroup!.groupInstanceNumber ?? 1;
+                        // String generatedGroupName =
+                        //     '${groupClassName.toLowerCase()}_${loadedGroupInstanceNumber}';
+                        // int groupIndex = getGroupIndexFromGroupName(
+                        //   chosenGroupDocument!.data['filename'],
+                        // )!;
+                        // forceController.graph.groups[groupIndex].name =
+                        //     generatedGroupName;
+                        // print("(UU93)${groupClassName}....${loadedGroupInstanceNumber}++++${groupIndex},,,,${generatedGroupName}");
+                        // forceController.graph.groups[groupIndex].name =
+                        //     '${forceController.graph.groups[groupIndex].name!}}';
+                        // forceController
+                        //         .graph
+                        //         .groups[groupIndex]
+                        //         .groupInstanceNumber =
+                        //     loadedGroupInstanceNumber + 1;
+                        // await saveGroup();
+                        /*await databases!.updateDocument(
+                        databaseId: kDatabaseID,
+                        collectionId: kGroups,
+                        documentId: chosenGroupDocument!.$id,
+                        data: {'groupInstanceNumber': newInstaceNumber
+                        },
+                      );*/
+
+                        setStateMain(() {});
+                        forceController.pushSystem();
+                        Navigator.pop(context);
+                        // _uidMaster = _controller.graph.addGroupToGraph(
+                        //   json,
+                        //   deserializeData3: deserializeNodeContents,
+                        //   uidMaster: _uidMaster,
+                        // );
+                        //   for (bool node in decodedRawJson['nodes']){
+                      },
+                    ),
+                  ],
+                ),
+              );
+            },
+          );
+        },
+      );
+    } else {
+      toastification.show(context: context, title: Text('No groups available'));
+    }
   }
 
   int createNode({
@@ -2980,7 +3083,7 @@ class _MyHomePageState extends State<MyHomePage> {
     bool? isDataEntry = false,
     String? initalInput,
   }) {
-    int current_uid = _uidMaster;
+    int current_uid = uidMaster;
     NodeContents n = NodeContents(
       uid: current_uid,
       kind: kind,
@@ -2991,8 +3094,25 @@ class _MyHomePageState extends State<MyHomePage> {
     forceController.addNode(n);
     print('(FJ51)${n.uid}....${n.kind}');
     dumpGraph();
-    _uidMaster++;
+    uidMaster++;
     return current_uid;
+  }
+
+  Future<void> saveSpeadsheet() async {
+    _json = forceController.toJson();
+    //print('(FF710)${_json}');
+    var result = await databases!.createDocument(
+      databaseId: kDatabaseID,
+      collectionId: kSpreadsheets,
+      documentId: ID.unique(),
+      data: {
+        "filename": filenameTextEditingController.text,
+        "json": _json,
+        "buildNumber": buildNumber,
+      },
+      // permissions: [Permission.read(Role.any())], // optional
+      // transactionId: '<TRANSACTION_ID>', // optional
+    );
   }
 
   Widget _buildMenu(BuildContext context) {
@@ -3082,21 +3202,7 @@ class _MyHomePageState extends State<MyHomePage> {
                           ElevatedButton(
                             child: const Text('save'),
                             onPressed: () async {
-                              _json = forceController.toJson();
-                              //print('(FF710)${_json}');
-                              var result = await databases!.createDocument(
-                                databaseId: kDatabaseID,
-                                collectionId: kSpreadsheets,
-                                documentId: ID.unique(),
-                                data: {
-                                  "filename":
-                                      filenameTextEditingController.text,
-                                  "json": _json,
-                                  "buildNumber": buildNumber,
-                                },
-                                // permissions: [Permission.read(Role.any())], // optional
-                                // transactionId: '<TRANSACTION_ID>', // optional
-                              );
+                              await saveSpeadsheet();
                               Navigator.pop(context);
                             },
                           ),
@@ -3168,7 +3274,7 @@ class _MyHomePageState extends State<MyHomePage> {
                                         chosenDocument!.data['filename'];
                                     forceController.graph.nodes.clear();
                                     forceController.graph.edges.clear();
-                                    _uidMaster = 0;
+                                    uidMaster = 0;
 
                                     forceController
                                         .graph = ForceDirectedGraph.fromJson(
@@ -3198,7 +3304,7 @@ class _MyHomePageState extends State<MyHomePage> {
                                             .uid!;
                                       }
                                     }
-                                    _uidMaster = maxUid + 1;
+                                    uidMaster = maxUid + 1;
 
                                     loadGroupsFromJson(
                                       chosenDocument!.data['json'],

@@ -1,4 +1,6 @@
 import 'dart:math';
+import 'package:force/main.dart';
+
 import 'node.dart';
 
 class Group {
@@ -7,16 +9,14 @@ class Group {
   bool? isVisible;
   int? groupNodeUid;
   bool? isCollapsed;
-  // String? incomingLabels;
-  // String? outgoingLabels;
+  int? groupInstanceNumber;
 
   Group({
     this.name,
     this.nodeUids,
     this.isVisible,
     this.groupNodeUid,
-    // this.incomingLabels,
-    // this.outgoingLabels,
+    this.groupInstanceNumber,
   });
 
   Map<String, dynamic> toJson() {
@@ -26,11 +26,10 @@ class Group {
       'isVisible': isVisible,
       'groupNodeUid': groupNodeUid,
       'isCollapsed': isCollapsed,
-      // 'incomingLabels': incomingLabels,
-      // 'outgoingLabels': outgoingLabels,
+      'groupInstanceNumber': groupInstanceNumber,
     };
     print(
-      '(FH84)${this.name}....${this.nodeUids},,,,${this.groupNodeUid}@@@@${m}',
+      '(FH84)${this.name}....${this.nodeUids},,,,${this.groupNodeUid}@@@@${m}^^^^${this.groupInstanceNumber}',
     );
     return m;
   }
@@ -50,9 +49,10 @@ class Group {
 
 Group cloneGroup(Group g) {
   List<int>? nu;
-  if (g.nodeUids != null){
+  if (g.nodeUids != null) {
     nu = List<int>.from(g.nodeUids!);
   }
+  int? nextInstanceNumber = getNextGroupInstanceNumber(groupName: g.name!);
   Group gg = Group(
     name: g.name,
     nodeUids: nu,
@@ -60,6 +60,21 @@ Group cloneGroup(Group g) {
     groupNodeUid: g.groupNodeUid,
     // incomingLabels: g.incomingLabels,
     // outgoingLabels: g.outgoingLabels,
+    groupInstanceNumber: nextInstanceNumber,
   );
   return gg;
+}
+
+
+int? getNextGroupInstanceNumber({String groupName = ''}) {
+  int maxNumber = 0;
+  for (int i = 0; i < forceController.graph.groups.length; i++) {
+    int g = forceController.graph.groups[i].groupInstanceNumber ?? 0;
+    if ((forceController.graph.groups[i].name == groupName) &&
+        (g > maxNumber)) {
+      maxNumber = g + 1;
+    }
+  }
+  if (maxNumber == 0) return null;
+  return maxNumber;
 }

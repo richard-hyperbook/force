@@ -142,7 +142,7 @@ class ForceDirectedGraph {
   int addToGraphfromJson(
     String json, {
     NodeDataDeserializer? deserializeData3,
-    int uidMaster = 0,
+    int localUidMaster = 0,
   }) {
     final Map<String, dynamic> decodedJson = jsonDecode(json);
     print('(FS1)${json}....${decodedJson}>>>>${deserializeData3.runtimeType}');
@@ -173,11 +173,11 @@ class ForceDirectedGraph {
     if (decodedJson.keys.contains('groups')) {
       for (final groupData in decodedJson['groups']) {
         Group group = groupFromMap(groupData);
-        for (int i = 0; i < groups.length; i++) {
-          if (groups[i].name == group.name) {
-            group.name = group.name! + '+';
-          }
-        }
+        // for (int i = 0; i < groups.length; i++) {
+        //   if (groups[i].name == group.name) {
+        //     group.name = group.name! + '_' + '${groups[i].groupInstanceNumber}';
+        //   }
+        // }
         groups.add(group);
         print(
           '(FS5)${groups.length}<<<<${group}....${group.name},,,,${group.nodeUids}',
@@ -190,8 +190,8 @@ class ForceDirectedGraph {
       if (node.data.uid! < 0) {
         int oldUid = node.data.uid!;
         debugPrint('(FT9)${oldUid}');
-        uidMap[oldUid] = uidMaster;
-        uidMaster++;
+        uidMap[oldUid] = localUidMaster;
+        localUidMaster++;
       }
     }
     for (var node in nodes) {
@@ -217,7 +217,7 @@ class ForceDirectedGraph {
         group.groupNodeUid = uidMap[group.groupNodeUid]!;
       }
     }
-    return uidMaster;
+    return localUidMaster;
   }
 
   void _createNTree(
@@ -394,8 +394,9 @@ class ForceDirectedGraph {
     NodeDataSerializer? serializeData,
     required String groupName,
   }) {
-    //print('(FF2011)${serializeData}....${nodes},,,,${edges}****${groupName}');
+
     Group? group = getGroupFromGroupName(groupName);
+    print('(UU100)${group}%%%%${serializeData}....${nodes},,,,${edges}****${groupName}');
     List<Node> nodesOfGroup = [];
     for (int i = 0; i < nodes.length; i++) {
       if ((group!.nodeUids)!.contains(nodes[i].data.uid!)) {
@@ -428,6 +429,7 @@ class ForceDirectedGraph {
       negatedGroup.nodeUids![i] = -negatedGroup.nodeUids![i];
     }
     negatedGroup.groupNodeUid = -negatedGroup.groupNodeUid!;
+    negatedGroup.name = (negatedGroup.name)!.toUpperCase();
 
     return jsonEncode({
       'nodes': nodesOfGroup
@@ -467,82 +469,5 @@ class ForceDirectedGraph {
     });
   }
 
-  /*
 
-  int addGroupToGraph(
-    String json, {
-    NodeDataDeserializer? deserializeData3,
-    bool resetPosition = false,
-    // this.config = const GraphConfig(),
-    int uidMaster = 0,
-  }) {
-    final Map<String, dynamic> decodedJson = jsonDecode(json);
-    debugPrint('(FR7A)${decodedJson}');
-    Map<int, int> uidMap = {};
-    var nodeList = decodedJson['nodes'];
-    debugPrint('(FR8)$nodeList');
-    for (var node in nodeList) {
-      int oldUid = node['data']['uid'];
-      debugPrint('(FR9)${oldUid}');
-      uidMap[oldUid] = uidMaster;
-      uidMaster++;
-    }
-    //Map<String, dynamic> decJson = decodedJson['nodes'];
-    debugPrint('(FR10A)${uidMap}');
-
-    for (final nodeData in nodeList) {
-      debugPrint('(FR10B)${nodeData}');
-      Node node = nodeFromMap(nodeData, deserializeData3);
-      debugPrint('(FR10CA)${node}....${node.data.uid}');
-      // node.data.uid = uidMap[node.data.uid];
-      // debugPrint('(FR10CB)${node}....${node.data.uid}');
-      nodes.add(node);
-      print('(FR10D)${node}....${node.data!.uid},,,,${node.data.kind}----${node.data.doubleResult}');
-      // print(
-      //   '(FF1003B)${nodes.length}<<<<${node},,,,${node.position}',
-      // );
-    }
-    //The argument type 'NodeDataDeserializer<T>?' can't be assigned to the parameter type 'NodeDataDeserializer<Node<dynamic>>?'.
-    for (final edgeData in decodedJson['edges']) {
-      // Node nodeAFromMap = nodeFromMap(edgeData['a'], deserializeData3);
-      // Node nodeBFromMap = nodeFromMap(edgeData['b'], deserializeData3);
-      EdgeExtra ee = EdgeExtra(
-        isActive: edgeData['edgeExtra']['isActive'],
-        label: edgeData['edgeExtra']['label'],
-      );
-      // //print('(FF1004A)${edgeData}>>>>${nodeAFromMap}????${ee.label}');
-      // //print('(FF1004B)${nodeAFromMap.data.uid}');
-      // int uidAReMapped = nodeAFromMap.data.uid!;
-      // if (uidMap.keys.contains(nodeAFromMap.data.uid)){
-      //   uidAReMapped = uidMap[nodeAFromMap.data.uid]!;
-      // }
-      // Node nodeA = getNodeFromUidLocal(uidAReMapped)!;
-      // nodeA.data.uid = uidMap[nodeA.data.uid];
-      // int uidBReMapped = nodeBFromMap.data.uid!;
-      // if (uidMap.keys.contains(nodeBFromMap.data.uid)){
-      //   uidBReMapped = uidMap[nodeBFromMap.data.uid]!;
-      // }
-      // Node nodeB = getNodeFromUidLocal(uidBReMapped)!;
-      // nodeB.data.uid = uidMap[nodeB.data.uid];
-      // Edge edge = Edge(nodeA, nodeB, ee);
-      edges.add(edge);
-      //print('(FF1005)${nodeA}....${nodeB},,,,${edge}');
-    }
-    if (decodedJson.keys.contains('groups')) {
-      for (final groupData in decodedJson['groups']) {
-        Group group = groupFromMap(groupData);
-        debugPrint('(FR99${groupData}....${group.groupNodeUid},,,,${group.nodeUids}');
-        for (int i = 0; i < group.nodeUids!.length; i++){
-          group.nodeUids![i] = uidMap[group.nodeUids![i]]!;
-        }
-        group.groupNodeUid = uidMap[group.groupNodeUid];
-        groups.add(group);
-        print(
-          '(FH85)${groups.length}<<<<${group}....${group.name},,,,${group.nodeUids}',
-        );
-      }
-    }
-    return uidMaster;
-  }
-*/
 }
