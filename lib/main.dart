@@ -14,7 +14,7 @@ import 'dart:convert';
 import 'package:function_tree/function_tree.dart';
 import 'package:expressions/expressions.dart';
 
-const buildNumber = 30;
+const buildNumber = 31;
 const double arrowHeight = 5;
 const double arrowWidth = 15;
 const double lineWidth = 2;
@@ -925,7 +925,7 @@ class _MyHomePageState extends State<MyHomePage> {
         return '1ERROR 1';
       case (kg):
         final String groupName =
-            (getGroupFromNodeUid(nodeContents.uid)!.name) ?? 'NO Group';
+            (getGroupFromNodeUid(nodeContents.uid)!.name) ?? '1NO Group';
         return 'G: ' + groupName;
       case (kd):
         return total.toString();
@@ -1503,10 +1503,10 @@ class _MyHomePageState extends State<MyHomePage> {
         case (ke):
           return Text('ERROR}....${inputString}>e${getResult(data)}');
         case (kg):
-          final Group nullGroup = Group(name: 'NO GROUP');
+          final Group nullGroup = Group(name: '2NO GROUP');
           final String groupName =
               (((getGroupFromNodeUid(data.uid)) ?? nullGroup).name) ??
-              'NO Group';
+              '3NO Group';
           return Text('G: ' + groupName);
         case (kd):
           //print('(FFQ1)${data.uid}....${getResult(data)}');
@@ -2510,24 +2510,34 @@ class _MyHomePageState extends State<MyHomePage> {
     if (g.nodeUids != null) {
       uidList = List<int>.from(g.nodeUids!);
     }
+    print('(GG1)${g.name}....${g.groupInstanceNumber},,,,${g.groupNodeUid}++++${g.groupNodeUid}^^^^${uidList}');
     int? nextInstanceNumber = getNextGroupInstanceNumber(groupName: g.name!);
     int groupIndex = getGroupIndexFromGroupName(g.name)!;
     forceController.graph.groups[groupIndex].groupInstanceNumber = nextInstanceNumber;
+    print('(GG2)${nextInstanceNumber}....${groupIndex}');
+    dumpGraph();
+    int newGroupNodeUid = 0;
     for (int i = 0; i < uidList.length; i++){
       Node? clonedNode = cloneNodeFromUid(uid: uidList[i], newUid: uidMaster);
       forceController.graph.nodes.add(clonedNode);
+      if (clonedNode.data.kind == kg){
+        newGroupNodeUid = clonedNode.data.uid!;
+      }
       newUidList.add(uidMaster);
       uidMaster++;
     }
     Group gg = Group(
-      name: g.name,
+      name: g.name! + '_${nextInstanceNumber}',
       nodeUids: newUidList,
       isVisible: g.isVisible,
-      groupNodeUid: g.groupNodeUid,
+      groupNodeUid: newGroupNodeUid,
       // incomingLabels: g.incomingLabels,
       // outgoingLabels: g.outgoingLabels,
       groupInstanceNumber: nextInstanceNumber,
     );
+    forceController.graph.groups.add(gg);
+    print('(UU120)${g.name}');
+    dumpGraph();
     return gg;
   }
 
@@ -2963,7 +2973,7 @@ class _MyHomePageState extends State<MyHomePage> {
           return StatefulBuilder(
             builder: (context, setStateMain) {
               return AlertDialog(
-                title: Text('Load group'),
+                title: Text('Clone group'),
                 content: Column(
                   children: [
                     DropdownButton<Group>(
@@ -2996,66 +3006,11 @@ class _MyHomePageState extends State<MyHomePage> {
                       focusColor: Colors.transparent,
                     ),
                     ElevatedButton(
-                      child: const Text('Load'),
+                      child: const Text('Clone'),
                       onPressed: () async {
                         print('(UU90)${chosenGroup!.name}');
                         Group clonedGroup = createGroupFromGroup(chosenGroup!);
-                        clonedGroup.name = chosenGroup!.name! + '_';
-                        Node groupNode = Node(
-                          NodeContents(
-                            uid: uidMaster,
-                            kind: kg,
-                            isDataEntry: false,
-                            isStartNode: false,
-                            isEndNode: false,
-                            isHighlight: false,
-                            defaultLabel: null,
-                          ),
-                        );
-                        forceController.graph.nodes.add(groupNode);
-                        addNodeToGroup(groupName: clonedGroup.name, nodeUid: uidMaster);
-                        uidMaster++;
-                        // String json = chosenGroupDocument!.data['json'];
-                        // _uidMaster = forceController.graph.addToGraphfromJson(
-                        //   json,
-                        //   deserializeData3: deserializeNodeContents,
-                        //   uidMaster: _uidMaster,
-                        // );
-
-                        // print('(UU91)${chosenGroup}');
-                        // print("(UU92)${chosenGroup!.name}");
-                        // String groupClassName =
-                        //     chosenGroupDocument!.data['filename'];
-                        // Group? loadedGroup = getGroupFromGroupName(
-                        //   groupClassName,
-                        // );
-                        // int loadedGroupInstanceNumber =
-                        //     loadedGroup!.groupInstanceNumber ?? 1;
-                        // String generatedGroupName =
-                        //     '${groupClassName.toLowerCase()}_${loadedGroupInstanceNumber}';
-                        // int groupIndex = getGroupIndexFromGroupName(
-                        //   chosenGroupDocument!.data['filename'],
-                        // )!;
-                        // forceController.graph.groups[groupIndex].name =
-                        //     generatedGroupName;
-                        // print("(UU93)${groupClassName}....${loadedGroupInstanceNumber}++++${groupIndex},,,,${generatedGroupName}");
-                        // forceController.graph.groups[groupIndex].name =
-                        //     '${forceController.graph.groups[groupIndex].name!}}';
-                        // forceController
-                        //         .graph
-                        //         .groups[groupIndex]
-                        //         .groupInstanceNumber =
-                        //     loadedGroupInstanceNumber + 1;
-                        // await saveGroup();
-                        /*await databases!.updateDocument(
-                        databaseId: kDatabaseID,
-                        collectionId: kGroups,
-                        documentId: chosenGroupDocument!.$id,
-                        data: {'groupInstanceNumber': newInstaceNumber
-                        },
-                      );*/
-
-                        setStateMain(() {});
+                        setState(() {});
                         forceController.pushSystem();
                         Navigator.pop(context);
                         // _uidMaster = _controller.graph.addGroupToGraph(
@@ -3466,7 +3421,7 @@ class _MyHomePageState extends State<MyHomePage> {
           onPressed: () {
             showLoadGroupDialog();
           },
-          child: const Text('load group'),
+          child: const Text('clone group'),
         ),
         ElevatedButton(
           onPressed: () {

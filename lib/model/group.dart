@@ -70,8 +70,9 @@ int? getNextGroupInstanceNumber({String groupName = ''}) {
   int maxNumber = 0;
   for (int i = 0; i < forceController.graph.groups.length; i++) {
     int g = forceController.graph.groups[i].groupInstanceNumber ?? 0;
+    print('(GG3)${groupName}....${i},,,,${forceController.graph.groups[i].name}++++${forceController.graph.groups[i].groupInstanceNumber}>>>>${g}');
     if ((forceController.graph.groups[i].name == groupName) &&
-        (g > maxNumber)) {
+        (g >= maxNumber)) {
       maxNumber = g + 1;
     }
   }
