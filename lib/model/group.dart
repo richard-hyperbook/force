@@ -10,6 +10,7 @@ class Group {
   int? groupNodeUid;
   bool? isCollapsed;
   int? groupInstanceNumber;
+  String? linkLabel;
 
   Group({
     this.name,
@@ -17,6 +18,7 @@ class Group {
     this.isVisible,
     this.groupNodeUid,
     this.groupInstanceNumber,
+    this.linkLabel,
   });
 
   Map<String, dynamic> toJson() {
@@ -27,6 +29,7 @@ class Group {
       'groupNodeUid': groupNodeUid,
       'isCollapsed': isCollapsed,
       'groupInstanceNumber': groupInstanceNumber,
+      'linkLabel': linkLabel,
     };
     print(
       '(FH84)${this.name}....${this.nodeUids},,,,${this.groupNodeUid}@@@@${m}^^^^${this.groupInstanceNumber}',
@@ -61,6 +64,7 @@ Group cloneGroup(Group g) {
     // incomingLabels: g.incomingLabels,
     // outgoingLabels: g.outgoingLabels,
     groupInstanceNumber: nextInstanceNumber,
+    linkLabel: g.linkLabel,
   );
   return gg;
 }

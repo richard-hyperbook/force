@@ -281,7 +281,11 @@ class ForceDirectedGraph {
           kLabelSplitCharacter +
           ((edge.edgeExtra.label) ?? '');
     } else {
+      dumpGraph();
       edges.add(edge);
+      print('(FV2)${edge.angle}');
+      dumpGraph();
+
     }
   }
 

@@ -124,6 +124,7 @@ class ForceDirectedGraphController extends ChangeNotifier {
 
   /// Add edge by data. If the node is not found, add it.
   void addEdgeByData(NodeContents a, NodeContents b, EdgeExtra? edgeExtra) {
+    print('(UU300)${a.uid}....${b.uid}////${edgeExtra!.label}');
     final nodeA = _graph.nodes.firstWhere(
       (element) => element.data == a,
       orElse: () => addNode(a),
@@ -133,6 +134,7 @@ class ForceDirectedGraphController extends ChangeNotifier {
       orElse: () => addNode(b),
     );
     addEdgeByNode(nodeA, nodeB, edgeExtra!);
+    print('(UU301)${nodeA.data.uid}....${nodeB.data.uid}////${edgeExtra!.label}');
   }
 
   /// Delete node. If the node is not found, do nothing.
@@ -156,12 +158,14 @@ class ForceDirectedGraphController extends ChangeNotifier {
 
   /// Delete edge. If the edge is not found, do nothing.
   void deleteEdge(Edge edge) {
+    print('(UU304}');
     _graph.edges.remove(edge);
     saveSystem(); notifyListeners();
   }
 
   /// Delete edge by data. If the edge is not found, do nothing.
   void deleteEdgeByData(NodeContents a, NodeContents b) {
+    print('(UU308)');
     final nodeA = _graph.nodes.firstWhereOrNull((element) => element.data == a);
     final nodeB = _graph.nodes.firstWhereOrNull((element) => element.data == b);
     if (nodeA != null && nodeB != null) {
