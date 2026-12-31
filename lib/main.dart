@@ -14,7 +14,7 @@ import 'dart:convert';
 import 'package:function_tree/function_tree.dart';
 import 'package:expressions/expressions.dart';
 
-const buildNumber = 32;
+const buildNumber = 33;
 const double arrowHeight = 5;
 const double arrowWidth = 15;
 const double lineWidth = 2;
